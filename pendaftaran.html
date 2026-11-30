@@ -229,10 +229,10 @@
   </footer>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-const firebaseConfig = {
+  const firebaseConfig = {
       apiKey: "AIzaSyBO7QmIO80laPQUqKj80C-QZ74ZHPK6WJA",
       authDomain: "scoringptu.firebaseapp.com",
       projectId: "scoringptu",
@@ -242,491 +242,412 @@ const firebaseConfig = {
       measurementId: "G-Z6TL4KDNJJ"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
 
-    let clientCache = new Map();
-    let unsubscribeParticipants = null;
+  let clientCache = new Map();
+  let unsubscribeParticipants = null;
 
-    function getActiveUser() {
-      const rawTab = sessionStorage.getItem('activeArcheryUser');
-      if (rawTab) {
-        try {
-          return JSON.parse(rawTab);
-        } catch (e) {}
-      }
-      const rawLocal = localStorage.getItem('activeArcheryUser');
-      if (rawLocal) {
-        try {
-          const parsed = JSON.parse(rawLocal);
-          sessionStorage.setItem('activeArcheryUser', JSON.stringify(parsed));
-          return parsed;
-        } catch (e) {}
-      }
-      return { name: 'Admin Tamu', email: 'guest@archery.com', club: 'Independen' };
-    }
-
-    function getAccountEmail() {
-      return String(getActiveUser().email || 'guest@archery.com').trim().toLowerCase();
-    }
-
-    function syncAdminNavAccess() {
-      const user = getActiveUser();
-      const isAdmin = Boolean(
-        user &&
-        (String(user.role || '').toLowerCase() === 'admin' ||
-         String(user.email || '').trim().toLowerCase() === 'mimin@gmail.com')
-      );
-
-      const deskLink = document.getElementById('nav-public-score-desktop');
-      const mobLink = document.getElementById('nav-public-score-mobile');
-
-      if (deskLink) deskLink.style.display = isAdmin ? 'inline-flex' : 'none';
-      if (mobLink) mobLink.style.display = isAdmin ? 'flex' : 'none';
-    }
-
-    function toggleMobileSidebar() { document.getElementById('mobile-sidebar').classList.toggle('active'); document.getElementById('mobile-overlay').classList.toggle('active'); }
-    function switchRole(role) { if (role === 'admin') window.location.href = 'pendaftaran.html'; else if (role === 'display') window.location.href = 'display.html'; else if (role === 'scorer') window.location.href = 'scoring.html'; }
-
-    function classifyClientStatus(user) {
-      const now = Date.now();
-      const status = String(user.status || '').toLowerCase();
-      const expiryTime = Number(user.expiryTime || 0);
-      const everActivated = Boolean(user.hasEverActivated) || status === 'expired' || status === 'renew_pending';
-
-      if (status === 'active' && expiryTime > now) {
-        const sisaHari = Math.ceil((expiryTime - now) / (24 * 60 * 60 * 1000));
-        return {
-          code: 'active',
-          label: `✅ [Aktif] ${user.email}`,
-          detail: `✅ Status: AKTIF (sisa ±${sisaHari} hari, berlaku s/d ${new Date(expiryTime).toLocaleDateString('id-ID')}).`
-        };
-      }
-
-      if (everActivated || (expiryTime > 0 && now >= expiryTime)) {
-        const expText = expiryTime > 0 ? new Date(expiryTime).toLocaleDateString('id-ID') : 'sebelumnya';
-        return {
-          code: 'expired',
-          label: `❌ [Kedaluwarsa • Pernah Aktif] ${user.email}`,
-          detail: `❌ Status: KEDALUWARSA — akun sudah pernah aktif/beli (habis ${expText}). Klik "Update Sewa Klien" untuk perpanjang.`
-        };
-      }
-
-      return {
-        code: 'unconfirmed',
-        label: `⏳ [Belum Aktif • Menunggu Konfirmasi Bayar] ${user.email}`,
-        detail: `⏳ Status: BELUM AKTIF — member baru / belum terkonfirmasi bayar. Konfirmasi pembayaran lalu klik "Update Sewa Klien".`
-      };
-    }
-
-    async function checkIfAdmin() {
-      const activeUser = getActiveUser();
-      const adminEmail = "mimin@gmail.com";
-      const rentalPanel = document.getElementById('rental-panel-card');
-
-      if (rentalPanel && String(activeUser.email || '').trim().toLowerCase() === adminEmail) {
-        rentalPanel.style.display = 'block';
-        await loadClientDropdownList();
-      } else if (rentalPanel) {
-        rentalPanel.style.display = 'none';
-      }
-    }
-
-    async function loadClientDropdownList() {
-      const dropdown = document.getElementById('client-dropdown');
-      if (!dropdown) return;
-      dropdown.innerHTML = `<option value="">-- Memuat data klien... --</option>`;
-
+  function getActiveUser() {
+    const rawTab = sessionStorage.getItem('activeArcheryUser');
+    if (rawTab) { try { return JSON.parse(rawTab); } catch (e) {} }
+    const rawLocal = localStorage.getItem('activeArcheryUser');
+    if (rawLocal) {
       try {
-        const q = query(collection(db, "users"), where("role", "==", "klien"));
-        const querySnapshot = await getDocs(q);
-
-        dropdown.innerHTML = `<option value="">-- Pilih dari daftar akun klien --</option>`;
-        clientCache.clear();
-        let count = 0;
-
-        querySnapshot.forEach((docSnap) => {
-          const user = docSnap.data();
-          const email = String(user.email || '').trim().toLowerCase();
-          if (!email) return;
-
-          const statusInfo = classifyClientStatus({ ...user, email });
-          clientCache.set(email, statusInfo);
-
-          const opt = document.createElement('option');
-          opt.value = email;
-          opt.innerText = statusInfo.label;
-          dropdown.appendChild(opt);
-          count++;
-        });
-
-        document.getElementById('total-clients-badge').innerText = `Total Akun Klien: ${count}`;
-        checkSelectedClientStatus();
-      } catch (error) {
-        console.error("Error loading clients:", error);
-        dropdown.innerHTML = `<option value="">-- Gagal memuat data --</option>`;
-      }
+        const parsed = JSON.parse(rawLocal);
+        sessionStorage.setItem('activeArcheryUser', JSON.stringify(parsed));
+        return parsed;
+      } catch (e) {}
     }
+    return { name: 'Admin Tamu', email: 'guest@archery.com', club: 'Independen' };
+  }
 
-    async function adminSetClientDuration() {
-      const email = document.getElementById('target-client-email').value.trim().toLowerCase();
-      const days = parseInt(document.getElementById('rental-days-input').value, 10);
+  function getAccountEmail() { return String(getActiveUser().email || 'guest@archery.com').trim().toLowerCase(); }
 
-      if (!email || !days) return alert("Email dan durasi wajib diisi!");
+  function syncAdminNavAccess() {
+    const user = getActiveUser();
+    const isAdmin = Boolean(user && (String(user.role || '').toLowerCase() === 'admin' || String(user.email || '').trim().toLowerCase() === 'mimin@gmail.com'));
+    const deskLink = document.getElementById('nav-public-score-desktop');
+    const mobLink = document.getElementById('nav-public-score-mobile');
+    if (deskLink) deskLink.style.display = isAdmin ? 'inline-flex' : 'none';
+    if (mobLink) mobLink.style.display = isAdmin ? 'flex' : 'none';
+  }
 
+  function toggleMobileSidebar() { document.getElementById('mobile-sidebar').classList.toggle('active'); document.getElementById('mobile-overlay').classList.toggle('active'); }
+  function switchRole(role) { if (role === 'admin') window.location.href = 'pendaftaran.html'; else if (role === 'display') window.location.href = 'display.html'; else if (role === 'scorer') window.location.href = 'scoring.html'; }
+
+  function classifyClientStatus(user) {
+    const now = Date.now();
+    const status = String(user.status || '').toLowerCase();
+    const expiryTime = Number(user.expiryTime || 0);
+    const everActivated = Boolean(user.hasEverActivated) || status === 'expired' || status === 'renew_pending';
+
+    if (status === 'active' && expiryTime > now) {
+      const sisaHari = Math.ceil((expiryTime - now) / (24 * 60 * 60 * 1000));
+      return { code: 'active', label: `✅ [Aktif] ${user.email}`, detail: `✅ Status: AKTIF (sisa ±${sisaHari} hari, s/d ${new Date(expiryTime).toLocaleDateString('id-ID')}).` };
+    }
+    if (everActivated || (expiryTime > 0 && now >= expiryTime)) {
+      const expText = expiryTime > 0 ? new Date(expiryTime).toLocaleDateString('id-ID') : 'sebelumnya';
+      return { code: 'expired', label: `❌ [Kedaluwarsa] ${user.email}`, detail: `❌ KEDALUWARSA (habis ${expText}). Klik "Update Sewa" untuk perpanjang.` };
+    }
+    return { code: 'unconfirmed', label: `⏳ [Belum Aktif] ${user.email}`, detail: `⏳ BELUM AKTIF. Konfirmasi pembayaran lalu klik "Update Sewa".` };
+  }
+
+  async function checkIfAdmin() {
+    const activeUser = getActiveUser();
+    const adminEmail = "mimin@gmail.com";
+    const rentalPanel = document.getElementById('rental-panel-card');
+
+    if (rentalPanel && String(activeUser.email || '').trim().toLowerCase() === adminEmail) {
+      rentalPanel.style.display = 'block';
+      await loadClientDropdownList();
+    } else if (rentalPanel) {
+      rentalPanel.style.display = 'none';
+    }
+  }
+
+  async function loadClientDropdownList() {
+    const dropdown = document.getElementById('client-dropdown');
+    if (!dropdown) return;
+    dropdown.innerHTML = `<option value="">-- Memuat data klien... --</option>`;
+
+    try {
+      const q = query(collection(db, "users"), where("role", "==", "klien"));
+      const querySnapshot = await getDocs(q);
+
+      dropdown.innerHTML = `<option value="">-- Pilih dari daftar akun klien --</option>`;
+      clientCache.clear();
+      let count = 0;
+
+      querySnapshot.forEach((docSnap) => {
+        const user = docSnap.data();
+        const email = String(user.email || '').trim().toLowerCase();
+        if (!email) return;
+
+        const statusInfo = classifyClientStatus({ ...user, email });
+        clientCache.set(email, statusInfo);
+
+        const opt = document.createElement('option');
+        opt.value = email;
+        opt.innerText = statusInfo.label;
+        dropdown.appendChild(opt);
+        count++;
+      });
+
+      document.getElementById('total-clients-badge').innerText = `Total Akun Klien: ${count}`;
+      checkSelectedClientStatus();
+    } catch (error) {
+      console.error("Error loading clients:", error);
+      dropdown.innerHTML = `<option value="">-- Gagal memuat data --</option>`;
+    }
+  }
+
+  async function adminSetClientDuration() {
+    const email = document.getElementById('target-client-email').value.trim().toLowerCase();
+    const days = parseInt(document.getElementById('rental-days-input').value, 10);
+    if (!email || !days) return alert("Email dan durasi wajib diisi!");
+
+    try {
+      const q = query(collection(db, "users"), where("email", "==", email));
+      const snap = await getDocs(q);
+      if (snap.empty) return alert("Email klien tidak ditemukan di database Firebase.");
+
+      const newExpiry = new Date().getTime() + (days * 24 * 60 * 60 * 1000);
+      const userDocRef = doc(db, "users", snap.docs[0].id);
+
+      await updateDoc(userDocRef, {
+        status: "active",
+        hasEverActivated: true,
+        expiryTime: newExpiry
+      });
+
+      alert(`✅ Masa sewa untuk ${email} aktif selama ${days} hari.`);
+      await loadClientDropdownList();
+    } catch (error) {
+      alert("Gagal update sewa: " + error.message);
+    }
+  }
+
+  async function adminLockClient() {
+    const email = document.getElementById('target-client-email').value.trim().toLowerCase();
+    if (!email) return alert("Masukkan email klien!");
+
+    if (confirm(`Yakin ingin mengunci akses untuk ${email}?`)) {
       try {
         const q = query(collection(db, "users"), where("email", "==", email));
         const snap = await getDocs(q);
+        if (snap.empty) return alert("Email klien tidak ditemukan.");
 
-        if (snap.empty) return alert("Email klien tidak ditemukan di database Firebase.");
-
-        const newExpiry = new Date().getTime() + (days * 24 * 60 * 60 * 1000);
+        const existing = snap.docs[0].data();
+        const hadPriorActivation = Boolean(existing.hasEverActivated) || Number(existing.expiryTime || 0) > 0;
         const userDocRef = doc(db, "users", snap.docs[0].id);
 
         await updateDoc(userDocRef, {
-          status: "active",
-          hasEverActivated: true,
-          expiryTime: newExpiry
+          status: hadPriorActivation ? "expired" : "pending",
+          expiryTime: 0
         });
 
-        alert(`✅ Pembayaran dikonfirmasi & masa sewa untuk ${email} aktif selama ${days} hari.`);
+        alert(`🔒 Akses untuk ${email} berhasil dikunci.`);
         await loadClientDropdownList();
       } catch (error) {
-        alert("Gagal update sewa: " + error.message);
+        alert("Gagal mengunci: " + error.message);
       }
     }
+  }
 
-    async function adminLockClient() {
-      const email = document.getElementById('target-client-email').value.trim().toLowerCase();
-      if (!email) return alert("Masukkan email klien!");
+  async function checkSelectedClientStatus() {
+    const email = document.getElementById('target-client-email').value.trim().toLowerCase();
+    const infoBox = document.getElementById('target-client-info');
+    if (!infoBox) return;
+    if (!email) { infoBox.innerText = ""; return; }
 
-      if (confirm(`Yakin ingin mengunci akses untuk ${email}?`)) {
-        try {
-          const q = query(collection(db, "users"), where("email", "==", email));
-          const snap = await getDocs(q);
-          if (snap.empty) return alert("Email klien tidak ditemukan.");
-
-          const existing = snap.docs[0].data();
-          const hadPriorActivation = Boolean(existing.hasEverActivated) || Number(existing.expiryTime || 0) > 0;
-          const userDocRef = doc(db, "users", snap.docs[0].id);
-
-          await updateDoc(userDocRef, {
-            status: hadPriorActivation ? "expired" : "pending",
-            expiryTime: 0
-          });
-
-          alert(`🔒 Akses untuk ${email} berhasil dikunci.`);
-          await loadClientDropdownList();
-        } catch (error) {
-          alert("Gagal mengunci: " + error.message);
-        }
-      }
+    if (clientCache.has(email)) {
+      infoBox.innerText = clientCache.get(email).detail;
+      return;
     }
 
-    async function checkSelectedClientStatus() {
-      const email = document.getElementById('target-client-email').value.trim().toLowerCase();
-      const infoBox = document.getElementById('target-client-info');
-      if (!infoBox) return;
-      if (!email) {
-        infoBox.innerText = "";
+    try {
+      const q = query(collection(db, "users"), where("email", "==", email));
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        const statusInfo = classifyClientStatus({ ...snap.docs[0].data(), email });
+        clientCache.set(email, statusInfo);
+        infoBox.innerText = statusInfo.detail;
+        return;
+      }
+    } catch (err) { console.error("Error cek status klien:", err); }
+    infoBox.innerText = `ℹ️ Klik "Update Sewa Klien" untuk mengatur status akun ${email}.`;
+  }
+
+  async function saveRegistration(e) {
+    e.preventDefault();
+    const activeUser = getActiveUser();
+    const ownerEmail = getAccountEmail();
+    const editId = document.getElementById('edit-id').value;
+
+    const dataPeserta = {
+      noReg: document.getElementById('reg-no').value.trim() || '-',
+      nama: document.getElementById('reg-nama').value.trim() || '-',
+      noHp: document.getElementById('reg-hp').value.trim() || '-',
+      tglLahir: document.getElementById('reg-tgl').value || '-',
+      jk: document.getElementById('reg-jk').value || 'Laki-laki',
+      alamat: document.getElementById('reg-alamat').value.trim() || '-',
+      kab: document.getElementById('reg-kab').value.trim() || '-',
+      prov: document.getElementById('reg-prov').value.trim() || '-',
+      klub: document.getElementById('reg-klub').value.trim() || '-',
+      kategori: document.getElementById('reg-kategori').value || 'Traditional Bow',
+      registeredBy: activeUser.name || 'Admin',
+      ownerEmail,
+      timestamp: serverTimestamp()
+    };
+
+    try {
+      if (editId) {
+        await updateDoc(doc(db, "participants", editId), dataPeserta);
+        alert('Data peserta berhasil diperbarui!');
+      } else {
+        await addDoc(collection(db, "participants"), dataPeserta);
+        alert('Berhasil mendaftarkan peserta baru!');
+      }
+      cancelEdit();
+    } catch (error) {
+      alert('Gagal menyimpan data: ' + error.message);
+    }
+  }
+
+  function renderDatabase() {
+    const ownerEmail = getAccountEmail();
+    const filter = document.getElementById('filter-kategori').value;
+    const tbody = document.getElementById('db-table-body');
+
+    if (typeof unsubscribeParticipants === 'function') {
+      unsubscribeParticipants();
+      unsubscribeParticipants = null;
+    }
+
+    tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Memuat data...</td></tr>`;
+
+    const q = query(collection(db, "participants"), where("ownerEmail", "==", ownerEmail));
+
+    unsubscribeParticipants = onSnapshot(q, (querySnapshot) => {
+      let list = [];
+      querySnapshot.forEach((docSnap) => { list.push({ id: docSnap.id, ...docSnap.data() }); });
+      if (filter !== 'ALL') list = list.filter(item => item.kategori === filter);
+      list.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+
+      document.getElementById('db-count').innerText = `${list.length} Peserta`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; color:#64748b; padding:24px;">Belum ada data peserta.</td></tr>`;
         return;
       }
 
-      if (clientCache.has(email)) {
-        infoBox.innerText = clientCache.get(email).detail;
-        return;
-      }
-
-      try {
-        const q = query(collection(db, "users"), where("email", "==", email));
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          const statusInfo = classifyClientStatus({ ...snap.docs[0].data(), email });
-          clientCache.set(email, statusInfo);
-          infoBox.innerText = statusInfo.detail;
-          return;
-        }
-      } catch (err) {
-        console.error("Error cek status klien:", err);
-      }
-
-      infoBox.innerText = `ℹ️ Klik "Update Sewa Klien" untuk mengatur status akun ${email}.`;
-    }
-
-    async function saveRegistration(e) {
-      e.preventDefault();
-      const activeUser = getActiveUser();
-      const ownerEmail = getAccountEmail();
-      const editId = document.getElementById('edit-id').value;
-
-      const dataPeserta = {
-        noReg: document.getElementById('reg-no').value.trim() || '-',
-        nama: document.getElementById('reg-nama').value.trim() || '-',
-        noHp: document.getElementById('reg-hp').value.trim() || '-',
-        tglLahir: document.getElementById('reg-tgl').value || '-',
-        jk: document.getElementById('reg-jk').value || 'Laki-laki',
-        alamat: document.getElementById('reg-alamat').value.trim() || '-',
-        kab: document.getElementById('reg-kab').value.trim() || '-',
-        prov: document.getElementById('reg-prov').value.trim() || '-',
-        klub: document.getElementById('reg-klub').value.trim() || '-',
-        kategori: document.getElementById('reg-kategori').value || 'Traditional Bow',
-        registeredBy: activeUser.name || 'Admin',
-        ownerEmail,
-        timestamp: serverTimestamp()
-      };
-
-      try {
-        if (editId) {
-          await updateDoc(doc(db, "participants", editId), dataPeserta);
-          alert('Data peserta berhasil diperbarui!');
-        } else {
-          await addDoc(collection(db, "participants"), dataPeserta);
-          alert('Berhasil mendaftarkan peserta baru!');
-        }
-        cancelEdit();
-      } catch (error) {
-        console.error("Error saving document: ", error);
-        alert('Gagal menyimpan data: ' + error.message);
-      }
-    }
-
-    function renderDatabase() {
-      const ownerEmail = getAccountEmail();
-      const filter = document.getElementById('filter-kategori').value;
-      const tbody = document.getElementById('db-table-body');
-
-      if (typeof unsubscribeParticipants === 'function') {
-        unsubscribeParticipants();
-        unsubscribeParticipants = null;
-      }
-
-      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Memuat data untuk ${ownerEmail}...</td></tr>`;
-
-      const q = query(collection(db, "participants"), where("ownerEmail", "==", ownerEmail));
-
-      unsubscribeParticipants = onSnapshot(q, (querySnapshot) => {
-        let list = [];
-        querySnapshot.forEach((docSnap) => {
-          list.push({ id: docSnap.id, ...docSnap.data() });
-        });
-
-        if (filter !== 'ALL') {
-          list = list.filter(item => item.kategori === filter);
-        }
-
-        list.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
-
-        document.getElementById('db-count').innerText = `${list.length} Peserta`;
-
-        if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; color:#64748b; padding:24px;">Belum ada data peserta untuk akun ini. Silakan isi form atau import.</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = '';
-        list.forEach((item, index) => {
-          let timeStr = '-';
-          if (item.timestamp) {
-            timeStr = new Date(item.timestamp.seconds * 1000).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
-          }
-
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>${index + 1}</td>
-            <td><span style="font-size:0.75rem; color:#64748b;">${timeStr}</span></td>
-            <td><span style="font-weight:700; color:#4f46e5;"><i class="fa-solid fa-user-shield"></i> ${item.registeredBy || 'Admin'}</span></td>
-            <td><strong style="color:#0f172a;">${item.noReg || '-'}</strong></td>
-            <td><strong style="color:#0f172a;">${item.nama || '-'}</strong></td>
-            <td><span style="color:#0284c7; font-weight:600;">${item.noHp || '-'}</span></td>
-            <td>${item.tglLahir || '-'}</td>
-            <td>${item.jk || '-'}</td>
-            <td>${item.alamat || '-'}</td>
-            <td>${item.kab || '-'}</td>
-            <td>${item.prov || '-'}</td>
-            <td>${item.klub || '-'}</td>
-            <td><span class="badge-kategori">${item.kategori || 'Traditional Bow'}</span></td>
-            <td>
-              <div class="btn-action-group">
-                <button type="button" class="btn-edit-sm" onclick="editPeserta('${item.id}')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
-                <button type="button" class="btn-danger-sm" onclick="deletePeserta('${item.id}')"><i class="fa-solid fa-trash"></i> Hapus</button>
-              </div>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-      }, (error) => {
-        console.error("Error fetching data: ", error);
-        tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; color:red; padding:24px;">Gagal memuat data: ${error.message}</td></tr>`;
+      tbody.innerHTML = '';
+      list.forEach((item, index) => {
+        let timeStr = item.timestamp ? new Date(item.timestamp.seconds * 1000).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td><span style="font-size:0.75rem; color:#64748b;">${timeStr}</span></td>
+          <td><span style="font-weight:700; color:#4f46e5;"><i class="fa-solid fa-user-shield"></i> ${item.registeredBy || 'Admin'}</span></td>
+          <td><strong style="color:#0f172a;">${item.noReg || '-'}</strong></td>
+          <td><strong style="color:#0f172a;">${item.nama || '-'}</strong></td>
+          <td><span style="color:#0284c7; font-weight:600;">${item.noHp || '-'}</span></td>
+          <td>${item.tglLahir || '-'}</td>
+          <td>${item.jk || '-'}</td>
+          <td>${item.alamat || '-'}</td>
+          <td>${item.kab || '-'}</td>
+          <td>${item.prov || '-'}</td>
+          <td>${item.klub || '-'}</td>
+          <td><span class="badge-kategori">${item.kategori || 'Traditional Bow'}</span></td>
+          <td>
+            <div class="btn-action-group">
+              <button type="button" class="btn-edit-sm" onclick="editPeserta('${item.id}')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+              <button type="button" class="btn-danger-sm" onclick="deletePeserta('${item.id}')"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
       });
-    }
-
-    async function deletePeserta(id) {
-      if (confirm('Yakin ingin menghapus peserta ini?')) {
-        try {
-          await deleteDoc(doc(db, "participants", id));
-        } catch (error) {
-          alert('Gagal menghapus: ' + error.message);
-        }
-      }
-    }
-
-    async function clearDatabase() {
-      const ownerEmail = getAccountEmail();
-      if (confirm(`Apakah kamu yakin ingin MENGHAPUS SEMUA data peserta milik akun ${ownerEmail}?`)) {
-        const q = query(collection(db, "participants"), where("ownerEmail", "==", ownerEmail));
-        const querySnapshot = await getDocs(q);
-
-        for (const document of querySnapshot.docs) {
-          await deleteDoc(doc(db, "participants", document.id));
-        }
-        alert('Semua data peserta untuk akun ini berhasil dihapus.');
-      }
-    }
-
-    async function editPeserta(id) {
-      try {
-        const docSnap = await getDocs(query(collection(db, "participants"), where("__name__", "==", id)));
-
-        if (!docSnap.empty) {
-          const peserta = docSnap.docs[0].data();
-
-          document.getElementById('edit-id').value = id;
-          document.getElementById('reg-no').value = peserta.noReg || '';
-          document.getElementById('reg-nama').value = peserta.nama || '';
-          document.getElementById('reg-hp').value = peserta.noHp || '';
-          document.getElementById('reg-tgl').value = peserta.tglLahir !== '-' ? peserta.tglLahir : '';
-          document.getElementById('reg-jk').value = peserta.jk || 'Laki-laki';
-          document.getElementById('reg-alamat').value = peserta.alamat !== '-' ? peserta.alamat : '';
-          document.getElementById('reg-kab').value = peserta.kab !== '-' ? peserta.kab : '';
-          document.getElementById('reg-prov').value = peserta.prov !== '-' ? peserta.prov : '';
-          document.getElementById('reg-klub').value = peserta.klub || '';
-          document.getElementById('reg-kategori').value = peserta.kategori || 'Traditional Bow';
-
-          document.getElementById('form-title').innerText = '✏️ Edit Data Peserta';
-          document.getElementById('btn-save-text').innerText = '💾 Simpan Perubahan';
-          document.getElementById('btn-cancel-edit').style.display = 'block';
-          document.getElementById('form-card').scrollIntoView({ behavior: 'smooth' });
-        }
-      } catch (error) {
-        alert("Gagal mengambil data edit: " + error.message);
-      }
-    }
-
-    function cancelEdit() {
-      document.getElementById('edit-id').value = '';
-      document.getElementById('reg-form').reset();
-      document.getElementById('form-title').innerText = '📝 Form Pendaftaran Peserta Baru';
-      document.getElementById('btn-save-text').innerText = '+ Simpan Registrasi Peserta';
-      document.getElementById('btn-cancel-edit').style.display = 'none';
-    }
-
-    async function handleExcelUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const activeUser = getActiveUser();
-      const ownerEmail = getAccountEmail();
-      if (file.name.toLowerCase().endsWith('.pdf')) {
-        alert('⚠️ File PDF tidak didukung! Gunakan Excel/CSV.'); event.target.value = ''; return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = async function (e) {
-        let dataRows = [];
-        try {
-          if (file.name.toLowerCase().endsWith('.csv')) {
-            let text = e.target.result;
-            if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
-            const lines = text.split(/\r\n|\n/);
-            for (let i = 1; i < lines.length; i++) {
-              if (lines[i].trim()) dataRows.push(parseCSVLine(lines[i]));
-            }
-          } else {
-            const data = new Uint8Array(e.target.result);
-            const workbook = XLSX.read(data, { type: 'array' });
-            const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
-            for (let i = 1; i < jsonData.length; i++) {
-              if (jsonData[i] && jsonData[i].length > 0) dataRows.push(jsonData[i]);
-            }
-          }
-
-          if (dataRows.length === 0) { alert("File kosong atau format salah."); return; }
-
-          let countImported = 0;
-          const batch = writeBatch(db);
-          const participantsRef = collection(db, "participants");
-
-          dataRows.forEach((row) => {
-            if (row[1]) {
-              const newDocRef = doc(participantsRef);
-              batch.set(newDocRef, {
-                noReg: row[0] || `ARC-IMP-${Date.now()}`,
-                nama: row[1] || 'Peserta',
-                noHp: row[2] || '-',
-                tglLahir: row[3] || '-',
-                jk: row[4] || 'Laki-laki',
-                alamat: row[5] || '-',
-                kab: row[6] || '-',
-                prov: row[7] || '-',
-                klub: row[8] || 'Independen',
-                kategori: row[9] || 'Traditional Bow',
-                registeredBy: activeUser.name || 'Admin',
-                ownerEmail,
-                timestamp: serverTimestamp()
-              });
-              countImported++;
-            }
-          });
-
-          await batch.commit();
-          alert(`Berhasil mengimpor ${countImported} peserta untuk akun ${ownerEmail}!`);
-        } catch (err) {
-          console.error(err);
-          alert('Gagal membaca file: ' + err.message);
-        }
-      };
-
-      if (file.name.toLowerCase().endsWith('.csv')) reader.readAsText(file, 'UTF-8');
-      else reader.readAsArrayBuffer(file);
-
-      event.target.value = '';
-    }
-
-    function parseCSVLine(text) {
-      let result = [], current = '', inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        let char = text[i];
-        if (char === '"') inQuotes = !inQuotes;
-        else if (char === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
-        else current += char;
-      }
-      result.push(current.trim());
-      return result.map(val => val.replace(/^["']|["']$/g, ''));
-    }
-
-    document.addEventListener("DOMContentLoaded", function () {
-      syncAdminNavAccess();
-      const activeUser = getActiveUser();
-      document.getElementById('header-username').innerText = activeUser.name || 'SCORINGPTU';
-      document.getElementById('header-avatar').innerText = (activeUser.name || 'A').charAt(0).toUpperCase();
-
-      checkIfAdmin();
-      renderDatabase();
-
-      window.toggleMobileSidebar = toggleMobileSidebar;
-      window.switchRole = switchRole;
-      window.adminSetClientDuration = adminSetClientDuration;
-      window.adminLockClient = adminLockClient;
-      window.saveRegistration = saveRegistration;
-      window.renderDatabase = renderDatabase;
-      window.deletePeserta = deletePeserta;
-      window.clearDatabase = clearDatabase;
-      window.editPeserta = editPeserta;
-      window.cancelEdit = cancelEdit;
-      window.checkSelectedClientStatus = checkSelectedClientStatus;
-      window.handleExcelUpload = handleExcelUpload;
+    }, (error) => {
+      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; color:red; padding:24px;">Gagal memuat data: ${error.message}</td></tr>`;
     });
-  </script>
+  }
+
+  async function deletePeserta(id) {
+    if (confirm('Yakin ingin menghapus peserta ini?')) {
+      try { await deleteDoc(doc(db, "participants", id)); } catch (error) { alert('Gagal menghapus: ' + error.message); }
+    }
+  }
+
+  async function clearDatabase() {
+    const ownerEmail = getAccountEmail();
+    if (confirm(`Yakin ingin MENGHAPUS SEMUA data peserta milik akun ${ownerEmail}?`)) {
+      const q = query(collection(db, "participants"), where("ownerEmail", "==", ownerEmail));
+      const querySnapshot = await getDocs(q);
+      for (const document of querySnapshot.docs) { await deleteDoc(doc(db, "participants", document.id)); }
+      alert('Semua data peserta berhasil dihapus.');
+    }
+  }
+
+  async function editPeserta(id) {
+    try {
+      const docSnap = await getDocs(query(collection(db, "participants"), where("__name__", "==", id)));
+      if (!docSnap.empty) {
+        const peserta = docSnap.docs[0].data();
+        document.getElementById('edit-id').value = id;
+        document.getElementById('reg-no').value = peserta.noReg || '';
+        document.getElementById('reg-nama').value = peserta.nama || '';
+        document.getElementById('reg-hp').value = peserta.noHp || '';
+        document.getElementById('reg-tgl').value = peserta.tglLahir !== '-' ? peserta.tglLahir : '';
+        document.getElementById('reg-jk').value = peserta.jk || 'Laki-laki';
+        document.getElementById('reg-alamat').value = peserta.alamat !== '-' ? peserta.alamat : '';
+        document.getElementById('reg-kab').value = peserta.kab !== '-' ? peserta.kab : '';
+        document.getElementById('reg-prov').value = peserta.prov !== '-' ? peserta.prov : '';
+        document.getElementById('reg-klub').value = peserta.klub || '';
+        document.getElementById('reg-kategori').value = peserta.kategori || 'Traditional Bow';
+        document.getElementById('form-title').innerText = '✏️ Edit Data Peserta';
+        document.getElementById('btn-save-text').innerText = '💾 Simpan Perubahan';
+        document.getElementById('btn-cancel-edit').style.display = 'block';
+        document.getElementById('form-card').scrollIntoView({ behavior: 'smooth' });
+      }
+    } catch (error) { alert("Gagal mengambil data edit: " + error.message); }
+  }
+
+  function cancelEdit() {
+    document.getElementById('edit-id').value = '';
+    document.getElementById('reg-form').reset();
+    document.getElementById('form-title').innerText = '📝 Form Pendaftaran Peserta Baru';
+    document.getElementById('btn-save-text').innerText = '+ Simpan Registrasi Peserta';
+    document.getElementById('btn-cancel-edit').style.display = 'none';
+  }
+
+  async function handleExcelUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const activeUser = getActiveUser();
+    const ownerEmail = getAccountEmail();
+    if (file.name.toLowerCase().endsWith('.pdf')) { alert('⚠️ File PDF tidak didukung! Gunakan Excel/CSV.'); event.target.value = ''; return; }
+
+    const reader = new FileReader();
+    reader.onload = async function (e) {
+      let dataRows = [];
+      try {
+        if (file.name.toLowerCase().endsWith('.csv')) {
+          let text = e.target.result;
+          if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+          const lines = text.split(/\r\n|\n/);
+          for (let i = 1; i < lines.length; i++) { if (lines[i].trim()) dataRows.push(parseCSVLine(lines[i])); }
+        } else {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
+          for (let i = 1; i < jsonData.length; i++) { if (jsonData[i] && jsonData[i].length > 0) dataRows.push(jsonData[i]); }
+        }
+
+        if (dataRows.length === 0) { alert("File kosong."); return; }
+
+        let countImported = 0;
+        const batch = writeBatch(db);
+        const participantsRef = collection(db, "participants");
+
+        dataRows.forEach((row) => {
+          if (row[1]) {
+            const newDocRef = doc(participantsRef);
+            batch.set(newDocRef, {
+              noReg: row[0] || `ARC-IMP-${Date.now()}`, nama: row[1] || 'Peserta', noHp: row[2] || '-', tglLahir: row[3] || '-',
+              jk: row[4] || 'Laki-laki', alamat: row[5] || '-', kab: row[6] || '-', prov: row[7] || '-',
+              klub: row[8] || 'Independen', kategori: row[9] || 'Traditional Bow',
+              registeredBy: activeUser.name || 'Admin', ownerEmail, timestamp: serverTimestamp()
+            });
+            countImported++;
+          }
+        });
+        await batch.commit();
+        alert(`Berhasil mengimpor ${countImported} peserta!`);
+      } catch (err) { alert('Gagal membaca file: ' + err.message); }
+    };
+
+    if (file.name.toLowerCase().endsWith('.csv')) reader.readAsText(file, 'UTF-8');
+    else reader.readAsArrayBuffer(file);
+    event.target.value = '';
+  }
+
+  function parseCSVLine(text) {
+    let result = [], current = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      let char = text[i];
+      if (char === '"') inQuotes = !inQuotes;
+      else if (char === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+      else current += char;
+    }
+    result.push(current.trim());
+    return result.map(val => val.replace(/^["']|["']$/g, ''));
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    syncAdminNavAccess();
+    const activeUser = getActiveUser();
+    document.getElementById('header-username').innerText = activeUser.name || 'SCORINGPTU';
+    document.getElementById('header-avatar').innerText = (activeUser.name || 'A').charAt(0).toUpperCase();
+
+    checkIfAdmin();
+    renderDatabase();
+
+    window.toggleMobileSidebar = toggleMobileSidebar;
+    window.switchRole = switchRole;
+    window.adminSetClientDuration = adminSetClientDuration;
+    window.adminLockClient = adminLockClient;
+    window.saveRegistration = saveRegistration;
+    window.renderDatabase = renderDatabase;
+    window.deletePeserta = deletePeserta;
+    window.clearDatabase = clearDatabase;
+    window.editPeserta = editPeserta;
+    window.cancelEdit = cancelEdit;
+    window.checkSelectedClientStatus = checkSelectedClientStatus;
+    window.handleExcelUpload = handleExcelUpload;
+  });
+</script>
 </body>
 
 </html>
