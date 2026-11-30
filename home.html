@@ -171,7 +171,7 @@
       </nav>
     </div>
     <div class="mobile-footer-text" style="font-size: 0.75rem; color: #94a3b8; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px;">
-      <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah</p>
+      <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah </p>
     </div>
   </aside>
 
@@ -184,8 +184,19 @@
       </div>
     </div>
 
+    <!-- BANNER PERINGATAN JIKA SESI SEDANG BERJALAN -->
+    <div id="session-active-banner" style="display: none; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #f59e0b; border-radius: 16px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.1);">
+      <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; color: #b45309; margin-bottom: 6px; font-size: 0.95rem;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Sesi Sedang Berjalan</span>
+      </div>
+      <p style="font-size: 0.85rem; color: #92400e; line-height: 1.5;" id="session-active-desc">
+        Saat ini ada sesi yang sedang aktif. Klik tombol <strong>Lanjutkan Sesi</strong> di bawah untuk kembali ke Papan Skor.
+      </p>
+    </div>
+
     <!-- Toggle Solo / Bareng -->
-    <div class="mode-toggle-card">
+    <div class="mode-toggle-card" id="mode-toggle-wrapper">
       <button type="button" class="btn-mode" id="btn-solo" onclick="setMode('solo')">
         <i class="fa-solid fa-user"></i> Solo
       </button>
@@ -274,7 +285,7 @@
         <div id="participant-list"></div>
       </div>
 
-      <button type="button" class="btn-submit" onclick="goToScoring()">
+      <button type="button" class="btn-submit" id="btn-submit-action" onclick="goToScoring()">
         <span>Mulai Sesi & Scoring</span>
         <i class="fa-solid fa-arrow-right"></i>
       </button>
@@ -334,12 +345,12 @@
     let activeType = '';
     let isSoloMode = false;
     
-    let masterBantalan = ["Bantalan 1", "Bantalan 2", "Bantalan 3", "Bantalan 4", "Bantalan 5"];
+    let masterBantalan = ["Bantalan 1", "Bantalan 2", "Bantalan 3", "Bantalan 4", "Bantalan 5", "Bantalan 6", "Bantalan 7", "Bantalan 8", "Bantalan 9", "Bantalan 10", "Bantalan 11", "Bantalan 12", "Bantalan 13", "Bantalan 14", "Bantalan 15", "Bantalan 16", "Bantalan 17", "Bantalan 18", "Bantalan 19", "Bantalan 20", "Bantalan 21", "Bantalan 22", "Bantalan 23", "Bantalan 24", "Bantalan 25"];
     let masterSesi = ["Sesi 1", "Sesi 2", "Sesi 3"];
     let masterBusur = ["Traditional Bow", "Kasumedangan", "Recurve Bow", "Compound Bow", "Barebow"];
-    let masterJarak = ["5 m", "10 m", "15 m", "18 m", "20 m", "30 m", "50 m"];
-    let masterArrow = ["3", "6"];
-    let masterRambahan = ["5", "6", "10", "12"];
+    let masterJarak = ["5 m", "10 m", "15 m", "12 m","18 m", "20 m", "25 m","30 m", "50 m"];
+    let masterArrow = ["3", "5", "6", "12", "15", "16"];
+    let masterRambahan = ["3", "5", "6", "10", "12", "13", "15"];
     let savedRoster = [];
 
     function getActiveUser() {
@@ -350,7 +361,6 @@
         } catch (e) {}
       }
 
-      // Hanya dipakai jika tab ini benar-benar belum punya sessionStorage sama sekali
       const rawLocal = localStorage.getItem('activeArcheryUser');
       if (rawLocal) {
         try {
@@ -793,6 +803,34 @@
       const mobPicker = document.getElementById('app-role-picker-mobile');
       if (deskPicker) deskPicker.value = currentRole;
       if (mobPicker) mobPicker.value = currentRole;
+
+      // CEK APAKAH ADA SESI YANG SEDANG BERJALAN
+      const sessionDocId = `active_session_${currentUser.email.replace(/[^a-z0-9]/gi, '_')}`;
+      const sessionRef = doc(db, "sessions", sessionDocId);
+      const sessionSnap = await getDoc(sessionRef);
+
+      if (sessionSnap.exists() && sessionSnap.data().status === "active") {
+        // Jika sesi sedang berjalan, ubah tampilan
+        const sessionData = sessionSnap.data();
+        
+        // 1. Tampilkan Banner Peringatan
+        document.getElementById('session-active-banner').style.display = 'block';
+        document.getElementById('session-active-desc').innerHTML = `Sesi <strong>"${sessionData.eventName}"</strong> sedang berjalan. Klik tombol di bawah untuk melanjutkan ke Papan Skor.`;
+        
+        // 2. Ubah Tombol "Mulai Sesi" menjadi "Lanjutkan Sesi"
+        const btnSubmit = document.getElementById('btn-submit-action');
+        btnSubmit.innerHTML = '<i class="fa-solid fa-play"></i> <span>Lanjutkan Sesi (Sedang Berjalan)</span>';
+        btnSubmit.style.backgroundColor = '#f59e0b'; // Warna kuning/oranye
+        btnSubmit.style.color = '#78350f';
+        btnSubmit.onclick = function() { window.location.href = 'scoring.html'; };
+        
+        // 3. Nonaktifkan Form (Opsional, agar tidak bisa diedit saat sesi berjalan)
+        document.querySelectorAll('.dashboard-card input, .dashboard-card select, .dashboard-card button, .mode-toggle-card button').forEach(el => {
+          el.disabled = true;
+          el.style.opacity = '0.6';
+          el.style.cursor = 'not-allowed';
+        });
+      }
 
       // Bersihkan dulu tampilan list sebelum fetch data akun ini
       const list = document.getElementById('participant-list');
