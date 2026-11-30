@@ -8,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <style>
+    /* CSS TETAP SAMA SEPERTI SEBELUMNYA */
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background-color: #f3f5f9; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
     .main-wrapper { width: 100%; display: flex; justify-content: center; align-items: center; flex: 1; }
@@ -42,10 +43,9 @@
         <span>SCORING<span style="color:#6366f1;">PTU</span></span>
       </div>
 
-      <!-- FORM LOGIN UTAMA -->
       <div id="view-login">
         <div class="info-box">
-          <i class="fa-solid fa-circle-info"></i> Masuk dengan email resmi yang sudah didaftarkan/diaktifkan oleh Admin (sesi login disimpan per tab).
+          <i class="fa-solid fa-circle-info"></i> Masuk dengan email resmi yang sudah didaftarkan/diaktifkan oleh Admin.
         </div>
 
         <form onsubmit="handleLogin(event)">
@@ -53,54 +53,38 @@
             <label>Nama Lengkap / PIC Event *</label>
             <input type="text" id="login-name" class="form-control" placeholder="Contoh: Bima" required>
           </div>
-
           <div class="form-group">
             <label>Email Akun Resmi *</label>
             <input type="email" id="login-email" class="form-control" placeholder="Contoh: bima@gmail.com" required>
           </div>
-
           <div class="form-group">
             <label>Klub / Instansi *</label>
             <input type="text" id="login-club" class="form-control" placeholder="Contoh: Sumedang Club" required>
           </div>
-
-          <button type="submit" class="btn-submit">
-            Masuk ke Aplikasi <i class="fa-solid fa-arrow-right"></i>
-          </button>
-
-          <a href="index.html" class="btn-back-home">
-            <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
-          </a>
+          <button type="submit" class="btn-submit">Masuk ke Aplikasi <i class="fa-solid fa-arrow-right"></i></button>
+          <a href="index.html" class="btn-back-home"><i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda</a>
         </form>
       </div>
 
-      <!-- VIEW TAMPILAN JIKA AKUN BELUM TERDAFTAR / KEDALUWARSA -->
       <div id="view-expired" class="invoice-card" style="display: none;">
         <div class="invoice-icon" id="status-icon">⏳</div>
         <h2 id="status-title" style="color: #0f172a; font-weight: 800; font-size: 1.2rem; margin-bottom: 4px;">Akses Belum Terdaftar / Habis</h2>
         <p id="expired-desc" style="color: #64748b; font-size: 0.8rem; line-height: 1.4; margin-bottom: 10px;"></p>
-
         <div class="bank-box">
           <div style="font-size: 0.7rem; color: #64748b; margin-bottom: 6px; font-weight: 700; text-transform: uppercase;">💳 Pembayaran Sewa / Aktivasi:</div>
-          <div class="bank-item"><span>Bank BRI:</span> <span style="color:#4f46e5;">4440 0100 8483 501adminPhone</span></div>
-          <div class="bank-item"><span>DANA :</span> <span style="color:#0284c7;">0895 3244 20419</span></div>
+          <div class="bank-item"><span>Bank BRI:</span> <span style="color:#4f46e5;">123890 adminPhone</span></div>
+          <div class="bank-item"><span>DANA :</span> <span style="color:#0284c7;">1234567890</span></div>
         </div>
-
         <div class="qr-container">
           <span style="font-size: 0.75rem; font-weight: 700; color: #334155; margin-bottom: 8px;"><i class="fa-solid fa-qrcode"></i> Scan QR untuk Minta Akses WA:</span>
           <img id="qr-code-img" src="" alt="QR Code WhatsApp Admin">
         </div>
-
-        <a id="wa-link" href="#" target="_blank" class="btn-wa">
-          <i class="fa-brands fa-whatsapp" style="font-size: 1.1rem;"></i> Hubungi Admin untuk Aktivasi
-        </a>
+        <a id="wa-link" href="#" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp" style="font-size: 1.1rem;"></i> Hubungi Admin untuk Aktivasi</a>
         <button type="button" class="btn-back" onclick="backToLogin()">← Kembali ke Menu Login</button>
       </div>
-
     </div>
   </div>
 
-  <!-- FOOTER -->
   <footer style="background: #222; color: white; text-align: center; padding: 15px; width: 100%; border-radius: 8px; margin-top: 20px;">
     <p style="font-size: 0.85rem;">Copyright &copy; 2026 &bull; Mela Aulia Syarifah</p>
   </footer>
@@ -122,24 +106,14 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    function setTabSessionUser(userObj) {
-      sessionStorage.setItem('activeArcheryUser', JSON.stringify(userObj));
-    }
-
-    function setTabAdminViewMode(mode) {
-      sessionStorage.setItem('adminViewMode', mode);
-    }
-
     window.handleLogin = async function(e) {
       e.preventDefault();
-
       const name = document.getElementById('login-name').value.trim();
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const club = document.getElementById('login-club').value.trim();
-
       const isAdminEmail = (email === "mimin@gmail.com");
 
-      const adminPhone = "62895324420419";
+      const adminPhone = "621234567890";
       const waText = `Halo Admin, saya ingin konfirmasi sewa website SCORINGPTU untuk akun:%0A- Nama: ${name}%0A- Email: ${email}%0A- Klub: ${club}%0A%0ABerikut bukti pembayarannya.`;
       const finalWaUrl = `https://api.whatsapp.com/send?phone=${adminPhone}&text=${waText}`;
       const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(finalWaUrl)}`;
@@ -149,9 +123,12 @@
         const querySnapshot = await getDocs(q);
 
         let userData = null;
+        let isNewRegistration = false;
 
         if (querySnapshot.empty) {
-          const newUser = {
+          // DAFTARKAN BARU
+          isNewRegistration = true;
+          userData = {
             name: name,
             email: email,
             club: club,
@@ -160,24 +137,23 @@
             hasEverActivated: isAdminEmail ? true : false,
             expiryTime: isAdminEmail ? 9999999999999 : 0
           };
-
-          await addDoc(collection(db, "users"), newUser);
-          userData = newUser;
+          await addDoc(collection(db, "users"), userData);
         } else {
+          // JIKA SUDAH ADA, LANGSUNG AMBIL DATA (JANGAN DIBUAT BARU)
           userData = querySnapshot.docs[0].data();
         }
 
-        // 1. ADMIN UTAMA
+        // PROSES MASUK
         if (isAdminEmail) {
           const activeUser = { name, email, club, role: 'admin' };
-          setTabSessionUser(activeUser);
-          setTabAdminViewMode('admin');
-          alert("🔓 Login Berhasil! Anda masuk sebagai Admin Utama di tab ini.");
+          sessionStorage.setItem('activeArcheryUser', JSON.stringify(activeUser));
+          sessionStorage.setItem('adminViewMode', 'admin');
+          alert("🔓 Login Berhasil! Anda masuk sebagai Admin.");
           window.location.href = 'home.html';
           return;
         }
 
-        // 2. CEK STATUS & MASA SEWA KLIEN
+        // CEK STATUS KLIEN
         const currentTime = Date.now();
         const expiryTime = Number(userData.expiryTime || 0);
         const status = String(userData.status || '').toLowerCase();
@@ -185,46 +161,32 @@
 
         if (!isActive) {
           const everActivated = Boolean(userData.hasEverActivated) || status === 'expired' || expiryTime > 0;
-
           document.getElementById('view-login').style.display = 'none';
           document.getElementById('view-expired').style.display = 'block';
 
           if (everActivated) {
-            const expiredDateStr = expiryTime > 0
-              ? new Date(expiryTime).toLocaleDateString('id-ID', { dateStyle: 'full' })
-              : 'sebelumnya';
+            const expiredDateStr = expiryTime > 0 ? new Date(expiryTime).toLocaleDateString('id-ID') : 'sebelumnya';
             document.getElementById('status-icon').innerText = '❌';
             document.getElementById('status-title').innerText = 'Masa Sewa Telah Kedaluwarsa';
-            document.getElementById('expired-desc').innerHTML = `
-              Akun <strong>${name}</strong> (<em>${email}</em>) sebelumnya sudah pernah aktif, namun masa aktifnya berakhir pada <strong>${expiredDateStr}</strong>. Silakan lakukan pembayaran perpanjangan dan hubungi Admin.
-            `;
+            document.getElementById('expired-desc').innerHTML = `Akun <strong>${name}</strong> (${email}) habis pada <strong>${expiredDateStr}</strong>. Silakan perpanjang ke Admin.`;
           } else {
             document.getElementById('status-icon').innerText = '⏳';
-            document.getElementById('status-title').innerText = 'Belum Aktif • Menunggu Konfirmasi Bayar';
-            document.getElementById('expired-desc').innerHTML = `
-              Halo <strong>${name}</strong>, akun <strong>${email}</strong> belum aktif atau masih menunggu konfirmasi pembayaran oleh Admin. Silakan bayar lalu kirim bukti konfirmasi ke Admin.
-            `;
+            document.getElementById('status-title').innerText = 'Belum Aktif';
+            document.getElementById('expired-desc').innerHTML = `Halo <strong>${name}</strong>, akun Anda belum aktif. Silakan konfirmasi pembayaran ke Admin.`;
           }
-
           document.getElementById('wa-link').href = finalWaUrl;
           document.getElementById('qr-code-img').src = qrApiUrl;
           return;
         }
 
-        // 3. KLIEN AKTIF
-        const activeUser = {
-          name: userData.name || name,
-          email: userData.email || email,
-          club: userData.club || club,
-          role: 'klien'
-        };
-        setTabSessionUser(activeUser);
-        setTabAdminViewMode('client');
-        alert(`✨ Selamat datang, ${activeUser.name}! Login berhasil di tab ini.`);
+        // JIKA AKTIF
+        const activeUser = { name: userData.name, email: userData.email, club: userData.club, role: 'klien' };
+        sessionStorage.setItem('activeArcheryUser', JSON.stringify(activeUser));
+        sessionStorage.setItem('adminViewMode', 'client');
+        alert(`✨ Selamat datang, ${activeUser.name}! Login berhasil.`);
         window.location.href = 'home.html';
 
       } catch (error) {
-        console.error("Error login:", error);
         alert('Terjadi kesalahan koneksi: ' + error.message);
       }
     };
