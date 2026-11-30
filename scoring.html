@@ -331,7 +331,7 @@
     <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah</p>
   </footer>
 
-  <script type="module">
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, onSnapshot, updateDoc, serverTimestamp, collection, addDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -344,7 +344,7 @@
       appId: "1:790472578115:web:0f4d1395bc484686c9f0f6",
       measurementId: "G-Z6TL4KDNJJ"
     };
-
+    
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -367,6 +367,9 @@
     let liveSyncTimer = null;
     let unsubscribeSnapshot = null;
     let editingTarget = { pIdx: null, eIdx: null };
+    
+    // Cegah multi-tab conflict
+    let isSavingToFirebase = false;
 
     // MENCEGAH REFRESH SAAT MASIH SCORING
     window.addEventListener('beforeunload', function (e) {
@@ -494,7 +497,7 @@
         rawData.liveDrafts = rawData.liveDrafts || {};
         appConfig = rawData;
 
-        // SINKRONISASI DRAFT KE FIREBASE (Agar tidak hilang saat refresh)
+        // SINKRONISASI DRAFT LOKAL DENGAN DATA FIREBASE
         const drafts = appConfig.liveDrafts || {};
         draftsByArcher = {};
         Object.keys(drafts).forEach(key => {
@@ -505,14 +508,7 @@
           }
         });
 
-        // Kembalikan inputan yang sedang aktif di UI dari draft
-        if (drafts[String(activeArcherIndex)]) {
-          const myDraft = drafts[String(activeArcherIndex)];
-          if (myDraft && myDraft.endNumber === currentEnd) {
-            currentArrowsInput = [...myDraft.arrows];
-          }
-        }
-
+        // JIKA ADA DRAFT ORANG LAIN YANG LAGI MENGISI, TAMPILKAN DI UI
         initScoring();
 
         const path = window.location.pathname;
@@ -527,11 +523,20 @@
         if (mobPicker) mobPicker.value = currentRole;
       }, (error) => {
         console.error("Gagal mendengarkan sesi:", error);
+        alert("Koneksi terputus. Silakan muat ulang halaman.");
       });
     }
 
     function syncLiveDraftToFirebase(forceNull = false) {
-      if (!activeSessionDocId || !appConfig) return;
+      if (!activeSessionDocId || !appConfig || isSavingToFirebase) return;
+
+      // Cek jika archer ini sudah selesai semua end, jangan simpan draft
+      const activeP = appConfig.participants[activeArcherIndex];
+      const totalEndsAllowed = Number(appConfig.totalEnd) || 1;
+      const pEndsDone = Array.isArray(activeP?.scores) ? activeP.scores.length : 0;
+      if (pEndsDone >= totalEndsAllowed) return;
+
+      isSavingToFirebase = true;
 
       const archerKey = String(activeArcherIndex);
       const currentDrafts = { ...(appConfig.liveDrafts || {}) };
@@ -556,16 +561,22 @@
       updateDoc(docRef, {
         [`liveDrafts.${archerKey}`]: shouldClear ? deleteField() : currentDrafts[archerKey],
         updatedAt: serverTimestamp()
-      }).catch(err => console.warn("Gagal sync draft:", err.message));
+      }).then(() => {
+        isSavingToFirebase = false;
+      }).catch(err => {
+        isSavingToFirebase = false;
+        console.warn("Gagal sync draft:", err.message);
+      });
     }
 
     function scheduleLiveDraftSync(forceNull = false) {
       clearTimeout(liveSyncTimer);
       liveSyncTimer = setTimeout(() => {
         syncLiveDraftToFirebase(forceNull);
-      }, 80);
+      }, 150); // Sedikit diperlambat agar tidak spam Firebase
     }
 
+    // ... (Fungsi Canvas Target Walet Tetap Sama)
     const canvas = document.getElementById('targetCanvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const container = document.getElementById('canvasContainer');
@@ -650,6 +661,7 @@
     }
 
     function toggleMobileSidebar() { document.getElementById('mobile-sidebar').classList.toggle('active'); document.getElementById('mobile-overlay').classList.toggle('active'); }
+    
     function switchInputMode(mode) {
       document.getElementById('btn-mode-keypad').classList.remove('active');
       document.getElementById('btn-mode-target').classList.remove('active');
@@ -739,6 +751,9 @@
 
         btn.onclick = () => {
           clearTimeout(liveSyncTimer);
+          // Simpan draft archer sebelumnya sebelum pindah
+          syncLiveDraftToFirebase(false);
+          
           activeArcherIndex = globalIdx;
           const targetP = appConfig.participants[globalIdx];
           const targetEnd = getArcherActiveEnd(targetP);
@@ -794,7 +809,7 @@
         drawTargetCanvas();
         renderAllParticipantsSummary();
         // AUTO-SAVE KE FIREBASE SETIAP KALI KLIK TOMBOL
-        syncLiveDraftToFirebase(false);
+        scheduleLiveDraftSync(false);
       } else {
         alert("Arrow sudah penuh, silakan simpan rambahan atau undo.");
       }
@@ -810,7 +825,7 @@
         clearTimeout(liveSyncTimer);
         syncLiveDraftToFirebase(true);
       } else {
-        syncLiveDraftToFirebase(false);
+        scheduleLiveDraftSync(false);
       }
     }
 
