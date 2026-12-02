@@ -171,7 +171,7 @@
       </nav>
     </div>
     <div class="mobile-footer-text" style="font-size: 0.75rem; color: #94a3b8; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px;">
-      <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah </p>
+      <p>Copyright &copy; 2026 &bull;Mela Aulia Syarifah</p>
     </div>
   </aside>
 
@@ -184,7 +184,7 @@
       </div>
     </div>
 
-    <!-- BANNER PERINGATAN JIKA SESI SEDANG BERJALAN -->
+    <!-- BANNER PERINGATAN JIKA SESI SEDANG BERJALAN / PAUSED -->
     <div id="session-active-banner" style="display: none; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #f59e0b; border-radius: 16px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.1);">
       <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; color: #b45309; margin-bottom: 6px; font-size: 0.95rem;">
         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -319,9 +319,10 @@
   <!-- ========================================== -->
   <!-- 1. IMPORT FIREBASE SDK -->
   <!-- ========================================== -->
-   <script type="module">
+  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    // 🔥 FIX: tambah import addDoc untuk arsip sesi lama
+    import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     // ==========================================
     // 1. KONFIGURASI FIREBASE (GANTI DENGAN MILIKMU)
@@ -352,6 +353,9 @@
     let masterArrow = ["3", "5", "6", "12", "15", "16"];
     let masterRambahan = ["3", "5", "6", "10", "12", "13", "15"];
     let savedRoster = [];
+
+    // 🔥 FIX: flag agar form tidak di-enable ulang setelah sesi aktif terdeteksi
+    let isFormLockedByActiveSession = false;
 
     function getActiveUser() {
       const rawTab = sessionStorage.getItem('activeArcheryUser');
@@ -443,6 +447,11 @@
     }
 
     async function saveSettingsToFirebase(customRoster = null) {
+      // 🔥 FIX: jangan simpan settings kalau form sedang terkunci oleh sesi aktif
+      if (isFormLockedByActiveSession) {
+        console.warn("Form terkunci oleh sesi aktif — settings tidak disimpan.");
+        return;
+      }
       const activeUser = getActiveUser();
       const docId = `settings_${activeUser.email.replace(/[^a-z0-9]/gi, '_')}`;
       const rosterToSave = customRoster !== null ? customRoster : collectCurrentParticipantsForm();
@@ -686,6 +695,9 @@
       }
     }
 
+    // =========================================================================
+    // 🔥 FIX: goToScoring — cegah menimpa sesi aktif
+    // =========================================================================
     async function goToScoring() {
       const activeUser = getActiveUser();
       const activeJarakBtn = document.querySelector('#grid-jarak .btn-option.active');
@@ -729,6 +741,7 @@
 
       if(participants.length === 0) { alert('Masukkan minimal 1 peserta untuk memulai!'); return; }
 
+      // saveSettingsToFirebase akan otomatis skip jika form terkunci
       await saveSettingsToFirebase(rosterToKeep);
 
       const config = {
@@ -744,9 +757,48 @@
         status: "active"
       };
 
+      const sessionId = `active_session_${activeUser.email.replace(/[^a-z0-9]/gi, '_')}`;
+      const sessionRef = doc(db, "sessions", sessionId);
+
       try {
-        const sessionId = `active_session_${activeUser.email.replace(/[^a-z0-9]/gi, '_')}`;
-        await setDoc(doc(db, "sessions", sessionId), config);
+        // 🔥 FIX: cek existing session dulu
+        const existingSnap = await getDoc(sessionRef);
+
+        if (existingSnap.exists()) {
+          const existing = existingSnap.data();
+          const isOngoing = existing.status === 'active' || existing.status === 'paused';
+
+          if (isOngoing) {
+            const hasSavedScores = Array.isArray(existing.participants) &&
+              existing.participants.some(p => Array.isArray(p.scores) && p.scores.length > 0);
+            const hasDrafts = existing.liveDrafts && Object.keys(existing.liveDrafts).length > 0;
+
+            if (hasSavedScores || hasDrafts) {
+              const konfirmasi = confirm(
+                `⚠️ Masih ada sesi "${existing.eventName || 'Sesi Lama'}" yang sedang berjalan ` +
+                `dengan data skor tersimpan.\n\n` +
+                `Jika kamu mulai sesi baru, SEMUA skor & draft lama akan DIHAPUS.\n\n` +
+                `Klik OK untuk hapus & mulai baru.\n` +
+                `Klik Cancel untuk kembali (lalu klik "Lanjutkan Sesi" untuk melanjutkan sesi lama).`
+              );
+              if (!konfirmasi) return;
+            }
+
+            // Arsipkan sesi lama ke history sebelum ditimpa
+            try {
+              await addDoc(collection(db, "history"), {
+                ...existing,
+                archivedAt: new Date().getTime(),
+                archivedReason: 'overwritten_by_new_session'
+              });
+            } catch (e) {
+              console.warn('Gagal arsip sesi lama:', e);
+            }
+          }
+        }
+
+        // Set baru
+        await setDoc(sessionRef, config);
         localStorage.setItem('archeryConfig', JSON.stringify(config));
         window.location.href = 'scoring.html';
       } catch (error) {
@@ -787,6 +839,9 @@
       if (mobLink) mobLink.style.display = isAdmin ? 'flex' : 'none';
     }
 
+    // =========================================================================
+    // 🔥 FIX: DOMContentLoaded dengan cek status "active" OR "paused"
+    // =========================================================================
     document.addEventListener("DOMContentLoaded", async function() {
       syncAdminNavAccess();
 
@@ -804,32 +859,39 @@
       if (deskPicker) deskPicker.value = currentRole;
       if (mobPicker) mobPicker.value = currentRole;
 
-      // CEK APAKAH ADA SESI YANG SEDANG BERJALAN
+      // 🔥 FIX: CEK SESI — terima status "active" DAN "paused"
       const sessionDocId = `active_session_${currentUser.email.replace(/[^a-z0-9]/gi, '_')}`;
       const sessionRef = doc(db, "sessions", sessionDocId);
       const sessionSnap = await getDoc(sessionRef);
 
-      if (sessionSnap.exists() && sessionSnap.data().status === "active") {
-        // Jika sesi sedang berjalan, ubah tampilan
+      if (sessionSnap.exists()) {
         const sessionData = sessionSnap.data();
-        
-        // 1. Tampilkan Banner Peringatan
-        document.getElementById('session-active-banner').style.display = 'block';
-        document.getElementById('session-active-desc').innerHTML = `Sesi <strong>"${sessionData.eventName}"</strong> sedang berjalan. Klik tombol di bawah untuk melanjutkan ke Papan Skor.`;
-        
-        // 2. Ubah Tombol "Mulai Sesi" menjadi "Lanjutkan Sesi"
-        const btnSubmit = document.getElementById('btn-submit-action');
-        btnSubmit.innerHTML = '<i class="fa-solid fa-play"></i> <span>Lanjutkan Sesi (Sedang Berjalan)</span>';
-        btnSubmit.style.backgroundColor = '#f59e0b'; // Warna kuning/oranye
-        btnSubmit.style.color = '#78350f';
-        btnSubmit.onclick = function() { window.location.href = 'scoring.html'; };
-        
-        // 3. Nonaktifkan Form (Opsional, agar tidak bisa diedit saat sesi berjalan)
-        document.querySelectorAll('.dashboard-card input, .dashboard-card select, .dashboard-card button, .mode-toggle-card button').forEach(el => {
-          el.disabled = true;
-          el.style.opacity = '0.6';
-          el.style.cursor = 'not-allowed';
-        });
+        const isOngoing = (sessionData.status === "active" || sessionData.status === "paused");
+
+        if (isOngoing) {
+          // 1. Tampilkan Banner Peringatan
+          document.getElementById('session-active-banner').style.display = 'block';
+          document.getElementById('session-active-desc').innerHTML = `Sesi <strong>"${sessionData.eventName || 'Sesi'}"</strong> sedang berjalan. Klik tombol di bawah untuk melanjutkan ke Papan Skor.`;
+          
+          // 2. Ubah Tombol "Mulai Sesi" menjadi "Lanjutkan Sesi"
+          const btnSubmit = document.getElementById('btn-submit-action');
+          btnSubmit.innerHTML = '<i class="fa-solid fa-play"></i> <span>Lanjutkan Sesi (Sedang Berjalan)</span>';
+          btnSubmit.style.backgroundColor = '#f59e0b';
+          btnSubmit.style.color = '#78350f';
+          
+          // 🔥 FIX: redirect ke scoring.html tanpa setDoc — data aman
+          btnSubmit.onclick = function() { 
+            window.location.href = 'scoring.html'; 
+          };
+          
+          // 3. Nonaktifkan Form agar tidak ada perubahan yang tidak disengaja
+          isFormLockedByActiveSession = true;
+          document.querySelectorAll('.dashboard-card input, .dashboard-card select, .dashboard-card button, .mode-toggle-card button').forEach(el => {
+            el.disabled = true;
+            el.style.opacity = '0.6';
+            el.style.cursor = 'not-allowed';
+          });
+        }
       }
 
       // Bersihkan dulu tampilan list sebelum fetch data akun ini
@@ -840,16 +902,31 @@
 
       await loadSettingsFromFirebase();
 
-      if (list) {
+      // 🔥 FIX: jika form terkunci (sesi aktif), jangan render ulang row peserta
+      // (biarkan tombol "Lanjutkan Sesi" saja yang aktif)
+      if (list && !isFormLockedByActiveSession) {
         list.innerHTML = '';
         if (Array.isArray(savedRoster) && savedRoster.length > 0) {
           savedRoster.forEach(p => {
             addParticipantRow(p.name || '', p.club || '', p.bantalan || '', p.sesi || '');
           });
         } else {
-          // Akun baru: mulai bersih dengan nama akun ini saja, bukan data admin
           addParticipantRow(currentUser.name || '', currentUser.club || 'Independen');
         }
+      } else if (list && isFormLockedByActiveSession) {
+        // Tetap render read-only supaya user tahu sesi apa yang sedang berjalan
+        list.innerHTML = '';
+        if (Array.isArray(savedRoster) && savedRoster.length > 0) {
+          savedRoster.forEach(p => {
+            addParticipantRow(p.name || '', p.club || '', p.bantalan || '', p.sesi || '');
+          });
+        }
+        // Kunci lagi field baru yang dirender
+        document.querySelectorAll('#participant-list input, #participant-list select, #participant-list button').forEach(el => {
+          el.disabled = true;
+          el.style.opacity = '0.6';
+          el.style.cursor = 'not-allowed';
+        });
       }
     });
 
