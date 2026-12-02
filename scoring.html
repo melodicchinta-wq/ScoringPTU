@@ -8,7 +8,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <style>
-    /* CSS TETAP SEPERTI SEBELUMNYA */
     .keypad-notice-panel { background: #ffffff; border: 1px solid #c7d2fe; border-left: 4px solid #6366f1; border-radius: 16px; padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.06); }
     .keypad-notice-header { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 800; color: #3730a3; margin-bottom: 6px; }
     .keypad-notice-desc { font-size: 0.82rem; color: #475569; line-height: 1.5; margin-bottom: 4px; }
@@ -367,13 +366,15 @@
     let liveSyncTimer = null;
     let unsubscribeSnapshot = null;
     let editingTarget = { pIdx: null, eIdx: null };
-    
-    // Cegah multi-tab conflict
     let isSavingToFirebase = false;
 
-    // MENCEGAH REFRESH SAAT MASIH SCORING
+    // 🔥 FIX: flag untuk skip beforeunload saat redirect intentional
+    let isIntentionalLeave = false;
+    // 🔥 FIX: flag untuk menandai first load snapshot
+    let isFirstSnapshot = true;
+
     window.addEventListener('beforeunload', function (e) {
-      if (appConfig && appConfig.status !== 'completed') {
+      if (!isIntentionalLeave && appConfig && appConfig.status !== 'completed') {
         e.preventDefault();
         e.returnValue = 'Sesi sedang berjalan. Yakin ingin keluar dan kehilangan progres yang belum disimpan?';
       }
@@ -477,6 +478,9 @@
       }));
     }
 
+    // ============================================================
+    // 🔥 FIX: listenToSession dengan filter draft milik client ini
+    // ============================================================
     function listenToSession() {
       const accountKey = getAccountKey();
       activeSessionDocId = `active_session_${accountKey}`;
@@ -497,19 +501,39 @@
         rawData.liveDrafts = rawData.liveDrafts || {};
         appConfig = rawData;
 
-        // SINKRONISASI DRAFT LOKAL DENGAN DATA FIREBASE
+        // 🔥 FIX: Sync draft dari Firebase ke lokal, tapi JANGAN timpa
+        // draft milik client ini yang sedang aktif diketik
         const drafts = appConfig.liveDrafts || {};
-        draftsByArcher = {};
         Object.keys(drafts).forEach(key => {
           const d = drafts[key];
           if (d && Array.isArray(d.arrows)) {
             const draftKey = `${d.endNumber}_${d.archerIndex}`;
-            draftsByArcher[draftKey] = d.arrows;
+            // Jika draft ini milik tab ini & sedang aktif di archer/end yang sama,
+            // jangan timpa state lokal (bisa jadi lokal lebih baru)
+            const isMyActiveDraft = (
+              d.clientId === clientDraftId &&
+              Number(d.archerIndex) === activeArcherIndex &&
+              Number(d.endNumber) === currentEnd
+            );
+            if (!isMyActiveDraft) {
+              draftsByArcher[draftKey] = d.arrows;
+            }
           }
         });
 
-        // JIKA ADA DRAFT ORANG LAIN YANG LAGI MENGISI, TAMPILKAN DI UI
-        initScoring();
+        // 🔥 FIX: hanya init penuh saat first snapshot
+        // snapshot berikutnya cukup re-render (state input tidak direset)
+        if (isFirstSnapshot) {
+          isFirstSnapshot = false;
+          initScoring();
+        } else {
+          // Pastikan UI sinkron dengan data terbaru tanpa reset input
+          if (appConfig.participants && appConfig.participants[activeArcherIndex]) {
+            renderArrowBoxes();
+            renderAllParticipantsSummary();
+            drawTargetCanvas();
+          }
+        }
 
         const path = window.location.pathname;
         let currentRole = 'scorer';
@@ -527,14 +551,16 @@
       });
     }
 
+    // ============================================================
+    // 🔥 FIX: syncLiveDraftToFirebase return Promise agar bisa di-await
+    // ============================================================
     function syncLiveDraftToFirebase(forceNull = false) {
-      if (!activeSessionDocId || !appConfig || isSavingToFirebase) return;
+      if (!activeSessionDocId || !appConfig || isSavingToFirebase) return Promise.resolve();
 
-      // Cek jika archer ini sudah selesai semua end, jangan simpan draft
       const activeP = appConfig.participants[activeArcherIndex];
       const totalEndsAllowed = Number(appConfig.totalEnd) || 1;
       const pEndsDone = Array.isArray(activeP?.scores) ? activeP.scores.length : 0;
-      if (pEndsDone >= totalEndsAllowed) return;
+      if (pEndsDone >= totalEndsAllowed) return Promise.resolve();
 
       isSavingToFirebase = true;
 
@@ -558,7 +584,7 @@
       appConfig.liveDrafts = currentDrafts;
 
       const docRef = doc(db, "sessions", activeSessionDocId);
-      updateDoc(docRef, {
+      return updateDoc(docRef, {
         [`liveDrafts.${archerKey}`]: shouldClear ? deleteField() : currentDrafts[archerKey],
         updatedAt: serverTimestamp()
       }).then(() => {
@@ -573,10 +599,12 @@
       clearTimeout(liveSyncTimer);
       liveSyncTimer = setTimeout(() => {
         syncLiveDraftToFirebase(forceNull);
-      }, 150); // Sedikit diperlambat agar tidak spam Firebase
+      }, 150);
     }
 
-    // ... (Fungsi Canvas Target Walet Tetap Sama)
+    // ============================================================
+    // Canvas Target Walet
+    // ============================================================
     const canvas = document.getElementById('targetCanvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const container = document.getElementById('canvasContainer');
@@ -698,6 +726,9 @@
       return sessions.sort();
     }
 
+    // ============================================================
+    // initScoring - dipanggil hanya saat first load / pergantian archer
+    // ============================================================
     function initScoring() {
       if (!appConfig) return;
 
@@ -727,7 +758,7 @@
       document.getElementById('sc-rambahan-title').innerText = `${currentSessionName} • Rambahan ${archerEnd} dari ${appConfig.totalEnd}`;
       document.getElementById('sc-arrow-info').innerText = `${appConfig.arrowCount} Arrow`;
 
-      // SINKRONISASI: Ambil dari draft lokal (yang sudah tersinkron dengan Firebase)
+      // Ambil draft lokal untuk archer & end ini
       const savedDraft = getArcherDraftArrows(activeArcherIndex, archerEnd);
       currentArrowsInput = savedDraft ? [...savedDraft] : [];
 
@@ -753,7 +784,7 @@
           clearTimeout(liveSyncTimer);
           // Simpan draft archer sebelumnya sebelum pindah
           syncLiveDraftToFirebase(false);
-          
+
           activeArcherIndex = globalIdx;
           const targetP = appConfig.participants[globalIdx];
           const targetEnd = getArcherActiveEnd(targetP);
@@ -808,7 +839,6 @@
         renderArrowBoxes();
         drawTargetCanvas();
         renderAllParticipantsSummary();
-        // AUTO-SAVE KE FIREBASE SETIAP KALI KLIK TOMBOL
         scheduleLiveDraftSync(false);
       } else {
         alert("Arrow sudah penuh, silakan simpan rambahan atau undo.");
@@ -1324,24 +1354,39 @@
 
     function closeDetailModal() { document.getElementById('modal-detail').classList.remove('active'); }
 
-    function restartToSetup() {
+    // ============================================================
+    // 🔥 FIX: restartToSetup tidak menghapus liveDrafts
+    // ============================================================
+    async function restartToSetup() {
       const konfirmasi = confirm("Apakah Anda yakin ingin mengakhiri sesi ini? Data yang sudah tersimpan tidak akan hilang.");
       if (!konfirmasi) return;
 
+      // 🔥 FIX: sync draft terakhir dulu SEBELUM pindah halaman
+      clearTimeout(liveSyncTimer);
+      await syncLiveDraftToFirebase(false);
+      // Beri jeda agar updateDoc benar-benar committed ke Firestore
+      await new Promise(r => setTimeout(r, 300));
+
+      // 🔥 FIX: set flag agar beforeunload tidak blokir redirect
+      isIntentionalLeave = true;
+
       const accountKey = getAccountKey();
       const docRef = doc(db, "sessions", activeSessionDocId);
-      updateDoc(docRef, { status: "completed", activeLiveInput: null, liveDrafts: {} }).then(() => {
-        sessionStorage.removeItem(`archeryConfig_${accountKey}`);
-        localStorage.removeItem(`archeryConfig_${accountKey}`);
-        localStorage.removeItem('archeryConfig');
-        window.location.replace('home.html');
-      }).catch((err) => {
+      try {
+        // 🔥 FIX: ganti status ke "paused" (bukan "completed"),
+        // JANGAN hapus liveDrafts agar draft bisa dilanjutkan
+        await updateDoc(docRef, {
+          status: "paused",
+          activeLiveInput: null
+        });
+      } catch (err) {
         console.error("Gagal update status sesi:", err);
-        sessionStorage.removeItem(`archeryConfig_${accountKey}`);
-        localStorage.removeItem(`archeryConfig_${accountKey}`);
-        localStorage.removeItem('archeryConfig');
-        window.location.replace('home.html');
-      });
+      }
+
+      sessionStorage.removeItem(`archeryConfig_${accountKey}`);
+      localStorage.removeItem(`archeryConfig_${accountKey}`);
+      localStorage.removeItem('archeryConfig');
+      window.location.replace('home.html');
     }
 
     document.addEventListener("DOMContentLoaded", async function () {
