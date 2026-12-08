@@ -115,6 +115,27 @@
     .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
     .modal.active { display: flex; }
     .modal-content { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 24px; width: 100%; max-width: 420px; padding: 24px; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); }
+
+    .crud-peserta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .crud-peserta-row.full { grid-template-columns: 1fr; }
+    .crud-peserta-row label { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px; }
+    .crud-peserta-input, .crud-peserta-select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.88rem; font-weight: 600; color: #0f172a; background: #f8fafc; outline: none; }
+    .crud-peserta-input:focus, .crud-peserta-select:focus { border-color: #6366f1; background: #fff; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+    .crud-peserta-input:disabled, .crud-peserta-select:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+    .crud-peserta-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .btn-peserta-tambah { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 8px 14px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .btn-peserta-tambah:hover { background: #c7d2fe; }
+    .p-card-header-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-p-card-edit { background: #e0e7ff; color: #4f46e5; border: 1px solid #c7d2fe; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; transition: background 0.15s; }
+    .btn-p-card-edit:hover { background: #c7d2fe; }
+    .btn-p-card-delete { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; transition: background 0.15s; }
+    .btn-p-card-delete:hover { background: #fecaca; }
+
+    .crud-event-warning { background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #f59e0b; padding: 10px 12px; border-radius: 10px; font-size: 0.75rem; color: #92400e; line-height: 1.5; margin-bottom: 14px; }
+    .crud-event-warning.info { background: #eff6ff; border-color: #3b82f6; border-left-color: #3b82f6; color: #1e40af; }
+    .crud-event-section { font-size: 0.7rem; font-weight: 800; color: #6366f1; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px 0; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9; }
+    .crud-event-section:first-child { margin-top: 0; }
+
     @media (max-width: 900px) { .nav-links-desktop { display: none; } .btn-hamburger-mobile { display: block; } .desktop-navbar { padding: 12px 16px; } main { padding: 16px 12px; } .dashboard-card { padding: 16px 12px; border-radius: 16px; } .podium-container { display: flex; flex-direction: column; align-items: center; gap: 12px; } .podium-box { width: 100%; max-width: 100%; } .podium-box.rank-1-box { transform: none; } }
     .desktop-footer { display: block; }
     .mobile-footer-text { display: none; }
@@ -177,7 +198,7 @@
       </nav>
     </div>
     <div class="mobile-footer-text" style="font-size: 0.75rem; color: #94a3b8; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px;">
-      <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah</p>
+      <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah </p>
     </div>
   </aside>
 
@@ -198,14 +219,23 @@
           <span class="session-info" id="sc-info">Memuat data sesi...</span>
           <h1 style="font-size: 1.3rem; font-weight: 800; color: #0f172a;" id="sc-rambahan-title">Rambahan 1</h1>
         </div>
-        <button type="button" class="btn-change-setup" onclick="restartToSetup()"><i class="fa-solid fa-gear"></i> Ubah Setup</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-change-setup" onclick="openEventModal()"><i class="fa-solid fa-pen-to-square"></i> Atur Event</button>
+          <!-- 🔥 FIX DEADLOCK: pisahkan Pause vs Akhiri -->
+          <button type="button" class="btn-change-setup" onclick="pauseSession()"><i class="fa-solid fa-pause"></i> Pause Sesi</button>
+          <button type="button" class="btn-change-setup" style="background:#fee2e2; border-color:#fecaca; color:#dc2626;" onclick="endSessionPermanently()"><i class="fa-solid fa-flag-checkered"></i> Akhiri Sesi</button>
+        </div>
       </div>
 
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
         <p style="font-size:0.75rem; color:#64748b; font-weight:700; text-transform: uppercase;" id="sc-giliran-label">Pilih Pemanah:</p>
         <span id="sc-arrow-info" style="font-size: 0.8rem; font-weight: 700; color: #4f46e5;">3 Arrow</span>
       </div>
-      <div class="archer-selector" id="sc-archer-tabs"></div>
+
+      <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap;">
+        <div class="archer-selector" id="sc-archer-tabs" style="flex: 1; margin-bottom: 0;"></div>
+        <button type="button" class="btn-peserta-tambah" onclick="openPesertaModal('add')"><i class="fa-solid fa-user-plus"></i> Tambah Peserta</button>
+      </div>
 
       <div class="dashboard-card">
         <p style="font-size:0.85rem; color:#0f172a; margin-bottom:12px; font-weight:700;" id="sc-current-archer-label">Poin Arrow:</p>
@@ -326,8 +356,96 @@
     </div>
   </div>
 
+  <div class="modal" id="modal-peserta">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 id="peserta-modal-title" style="color: #0f172a; font-size: 1.05rem; font-weight: 800;">Tambah Peserta</h3>
+        <button type="button" onclick="closePesertaModal()" style="background:none; border:none; color:#64748b; cursor:pointer; font-size:1.2rem;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="crud-peserta-row">
+        <div class="full">
+          <label>Nama Pemanah <span style="color:#dc2626;">*</span></label>
+          <input type="text" id="peserta-input-nama" class="crud-peserta-input" placeholder="Nama lengkap" autocomplete="off">
+        </div>
+      </div>
+      <div class="crud-peserta-row">
+        <div>
+          <label>Klub</label>
+          <input type="text" id="peserta-input-club" class="crud-peserta-input" placeholder="Nama klub" autocomplete="off">
+        </div>
+        <div>
+          <label>Bantalan</label>
+          <select id="peserta-input-bantalan" class="crud-peserta-select"></select>
+        </div>
+      </div>
+      <div class="crud-peserta-row full">
+        <div>
+          <label>Sesi</label>
+          <select id="peserta-input-sesi" class="crud-peserta-select"></select>
+        </div>
+      </div>
+      <p id="peserta-modal-warning" style="display:none; font-size:0.75rem; color:#b45309; background:#fffbeb; border:1px solid #fde047; padding:10px; border-radius:10px; line-height:1.5;"></p>
+      <div class="crud-peserta-actions">
+        <button type="button" onclick="closePesertaModal()" style="background:#f1f5f9; color:#0f172a; border:none; padding:12px; border-radius:12px; font-weight:800; cursor:pointer; font-size:0.85rem;">Batal</button>
+        <button type="button" onclick="savePesertaModal()" class="btn-save-rambahan" style="padding:12px; font-size:0.85rem;"><i class="fa-solid fa-check"></i> Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-event">
+    <div class="modal-content" style="max-width: 480px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="color: #0f172a; font-size: 1.05rem; font-weight: 800;"><i class="fa-solid fa-pen-to-square"></i> Atur Latihan & Event</h3>
+        <button type="button" onclick="closeEventModal()" style="background:none; border:none; color:#64748b; cursor:pointer; font-size:1.2rem;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="event-modal-warning" class="crud-event-warning" style="display:none;"></div>
+
+      <div class="crud-event-section">🚩 Informasi Acara</div>
+      <div class="crud-peserta-row">
+        <div class="full">
+          <label>Nama Acara / Sesi</label>
+          <input type="text" id="event-input-name" class="crud-peserta-input" placeholder="Nama acara" autocomplete="off">
+        </div>
+      </div>
+      <div class="crud-peserta-row full">
+        <div>
+          <label>Lokasi / Lapangan</label>
+          <input type="text" id="event-input-location" class="crud-peserta-input" placeholder="Lokasi" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="crud-event-section">⚙️ Aturan Main</div>
+      <div class="crud-peserta-row">
+        <div>
+          <label>Jenis Busur / Kategori</label>
+          <input type="text" id="event-input-busur" class="crud-peserta-input" placeholder="Busur" autocomplete="off">
+        </div>
+        <div>
+          <label>Jarak Tembak</label>
+          <input type="text" id="event-input-jarak" class="crud-peserta-input" placeholder="Jarak (mis. 18 m)" autocomplete="off">
+        </div>
+      </div>
+      <div class="crud-peserta-row">
+        <div>
+          <label>Arrow per Rambahan</label>
+          <input type="number" id="event-input-arrow" class="crud-peserta-input" min="1" max="20" placeholder="3">
+        </div>
+        <div>
+          <label>Jumlah Rambahan (End)</label>
+          <input type="number" id="event-input-end" class="crud-peserta-input" min="1" max="30" placeholder="6">
+        </div>
+      </div>
+
+      <div class="crud-peserta-actions">
+        <button type="button" onclick="closeEventModal()" style="background:#f1f5f9; color:#0f172a; border:none; padding:12px; border-radius:12px; font-weight:800; cursor:pointer; font-size:0.85rem;">Batal</button>
+        <button type="button" onclick="saveEventModal()" class="btn-save-rambahan" style="padding:12px; font-size:0.85rem;"><i class="fa-solid fa-check"></i> Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="desktop-footer" style="background: #222; color: white; text-align: center; padding: 20px; margin-top: 50px;">
-    <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah</p>
+    <p>Copyright &copy; 2026 &bull; Mela Aulia Syrifah </p>
   </footer>
 
 <script type="module">
@@ -368,10 +486,11 @@
     let editingTarget = { pIdx: null, eIdx: null };
     let isSavingToFirebase = false;
 
-    // 🔥 FIX: flag untuk skip beforeunload saat redirect intentional
     let isIntentionalLeave = false;
-    // 🔥 FIX: flag untuk menandai first load snapshot
     let isFirstSnapshot = true;
+
+    let pesertaModalMode = 'add';
+    let pesertaModalEditIdx = null;
 
     window.addEventListener('beforeunload', function (e) {
       if (!isIntentionalLeave && appConfig && appConfig.status !== 'completed') {
@@ -382,13 +501,9 @@
 
     function getActiveUser() {
       const rawTab = sessionStorage.getItem('activeArcheryUser');
-      if (rawTab) {
-        try { return JSON.parse(rawTab); } catch (e) { }
-      }
+      if (rawTab) { try { return JSON.parse(rawTab); } catch (e) { } }
       const rawLocal = localStorage.getItem('activeArcheryUser');
-      if (rawLocal) {
-        try { return JSON.parse(rawLocal); } catch (e) { }
-      }
+      if (rawLocal) { try { return JSON.parse(rawLocal); } catch (e) { } }
       return { name: 'Admin Tamu', email: 'guest@archery.com', club: 'Independen' };
     }
 
@@ -478,9 +593,6 @@
       }));
     }
 
-    // ============================================================
-    // 🔥 FIX: listenToSession dengan filter draft milik client ini
-    // ============================================================
     function listenToSession() {
       const accountKey = getAccountKey();
       activeSessionDocId = `active_session_${accountKey}`;
@@ -501,15 +613,11 @@
         rawData.liveDrafts = rawData.liveDrafts || {};
         appConfig = rawData;
 
-        // 🔥 FIX: Sync draft dari Firebase ke lokal, tapi JANGAN timpa
-        // draft milik client ini yang sedang aktif diketik
         const drafts = appConfig.liveDrafts || {};
         Object.keys(drafts).forEach(key => {
           const d = drafts[key];
           if (d && Array.isArray(d.arrows)) {
             const draftKey = `${d.endNumber}_${d.archerIndex}`;
-            // Jika draft ini milik tab ini & sedang aktif di archer/end yang sama,
-            // jangan timpa state lokal (bisa jadi lokal lebih baru)
             const isMyActiveDraft = (
               d.clientId === clientDraftId &&
               Number(d.archerIndex) === activeArcherIndex &&
@@ -521,17 +629,18 @@
           }
         });
 
-        // 🔥 FIX: hanya init penuh saat first snapshot
-        // snapshot berikutnya cukup re-render (state input tidak direset)
         if (isFirstSnapshot) {
           isFirstSnapshot = false;
           initScoring();
         } else {
-          // Pastikan UI sinkron dengan data terbaru tanpa reset input
           if (appConfig.participants && appConfig.participants[activeArcherIndex]) {
             renderArrowBoxes();
             renderAllParticipantsSummary();
             drawTargetCanvas();
+            updateSessionInfoHeader();
+          } else if (appConfig.participants && appConfig.participants.length > 0) {
+            activeArcherIndex = 0;
+            initScoring();
           }
         }
 
@@ -551,9 +660,6 @@
       });
     }
 
-    // ============================================================
-    // 🔥 FIX: syncLiveDraftToFirebase return Promise agar bisa di-await
-    // ============================================================
     function syncLiveDraftToFirebase(forceNull = false) {
       if (!activeSessionDocId || !appConfig || isSavingToFirebase) return Promise.resolve();
 
@@ -602,9 +708,6 @@
       }, 150);
     }
 
-    // ============================================================
-    // Canvas Target Walet
-    // ============================================================
     const canvas = document.getElementById('targetCanvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const container = document.getElementById('canvasContainer');
@@ -726,9 +829,17 @@
       return sessions.sort();
     }
 
-    // ============================================================
-    // initScoring - dipanggil hanya saat first load / pergantian archer
-    // ============================================================
+    function updateSessionInfoHeader() {
+      if (!appConfig) return;
+      const uniqueSessions = getUniqueSessions();
+      const currentSessionName = uniqueSessions[activeSessionIndex] || 'Sesi 1';
+      const currentActiveP = appConfig.participants[activeArcherIndex];
+      const archerEnd = currentActiveP ? getArcherActiveEnd(currentActiveP) : 1;
+      document.getElementById('sc-info').innerText = `${appConfig.busur || '-'} • ${appConfig.jarak || '-'}`;
+      document.getElementById('sc-rambahan-title').innerText = `${currentSessionName} • Rambahan ${archerEnd} dari ${appConfig.totalEnd || 1}`;
+      document.getElementById('sc-arrow-info').innerText = `${appConfig.arrowCount || 0} Arrow`;
+    }
+
     function initScoring() {
       if (!appConfig) return;
 
@@ -758,7 +869,6 @@
       document.getElementById('sc-rambahan-title').innerText = `${currentSessionName} • Rambahan ${archerEnd} dari ${appConfig.totalEnd}`;
       document.getElementById('sc-arrow-info').innerText = `${appConfig.arrowCount} Arrow`;
 
-      // Ambil draft lokal untuk archer & end ini
       const savedDraft = getArcherDraftArrows(activeArcherIndex, archerEnd);
       currentArrowsInput = savedDraft ? [...savedDraft] : [];
 
@@ -782,9 +892,7 @@
 
         btn.onclick = () => {
           clearTimeout(liveSyncTimer);
-          // Simpan draft archer sebelumnya sebelum pindah
           syncLiveDraftToFirebase(false);
-
           activeArcherIndex = globalIdx;
           const targetP = appConfig.participants[globalIdx];
           const targetEnd = getArcherActiveEnd(targetP);
@@ -922,7 +1030,6 @@
           });
 
           totalPoin += activeSum;
-
           const formattedActive = activeVals.map(c => formatScoreLabel(c)).join(' • ');
 
           endRowsHTML += `
@@ -945,6 +1052,10 @@
           <div style="display:flex; align-items:center; gap:6px;">
             <span style="background:#fef3c7; color:#b45309; padding:6px 10px; border-radius:10px; font-weight:800; font-size:0.8rem;">${totalXCount}X</span>
             <div class="p-card-total-badge">Total: ${totalPoin} Poin</div>
+            <div class="p-card-header-actions">
+              <button type="button" class="btn-p-card-edit" title="Edit peserta" onclick="openPesertaModal('edit', ${pIdx})"><i class="fa-solid fa-user-pen"></i></button>
+              <button type="button" class="btn-p-card-delete" title="Hapus peserta" onclick="deletePesertaDirectly(${pIdx})"><i class="fa-solid fa-user-xmark"></i></button>
+            </div>
           </div>
         </div>
         <div class="end-history-list">${endRowsHTML || '<p style="font-size:0.75rem; color:#64748b; font-style:italic; text-align:center;">Belum ada rambahan tersimpan.</p>'}</div>
@@ -985,11 +1096,9 @@
       arrows.forEach((currentVal, aIdx) => {
         const row = document.createElement('div');
         row.className = 'edit-arrow-row';
-
         const optionsHTML = SCORE_OPTIONS.map(opt =>
           `<option value="${opt.value}" ${opt.value === String(currentVal) ? 'selected' : ''}>${opt.label}</option>`
         ).join('');
-
         row.innerHTML = `
         <span style="font-weight:700; font-size:0.85rem; color:#334155;">Arrow ${aIdx + 1}</span>
         <select class="edit-arrow-select" data-arrow-idx="${aIdx}">
@@ -1293,7 +1402,8 @@
       const actionButton = document.querySelector('#page-leaderboard button.btn-save-rambahan');
       if (actionButton) {
         actionButton.innerHTML = `<i class="fa-solid fa-rotate-right"></i> Ulangi / Setup Baru`;
-        actionButton.onclick = () => restartToSetup();
+        // 🔥 FIX DEADLOCK: pakai endSessionPermanently
+        actionButton.onclick = () => endSessionPermanently();
       }
     }
 
@@ -1354,39 +1464,406 @@
 
     function closeDetailModal() { document.getElementById('modal-detail').classList.remove('active'); }
 
+    function openPesertaModal(mode, pIdx) {
+      if (!appConfig) return;
+      pesertaModalMode = mode;
+      pesertaModalEditIdx = (mode === 'edit') ? pIdx : null;
+
+      const bantalanSelect = document.getElementById('peserta-input-bantalan');
+      const sesiSelect = document.getElementById('peserta-input-sesi');
+      bantalanSelect.innerHTML = '';
+      sesiSelect.innerHTML = '';
+
+      const existingBantalans = [...new Set((appConfig.participants || []).map(p => p.bantalan || 'Bantalan 1'))];
+      const existingSesis = [...new Set((appConfig.participants || []).map(p => p.sesi || 'Sesi 1'))];
+      const bantalans = existingBantalans.length ? existingBantalans : ['Bantalan 1'];
+      const sesis = existingSesis.length ? existingSesis : ['Sesi 1'];
+
+      for (let i = 1; i <= 25; i++) {
+        const val = `Bantalan ${i}`;
+        if (!bantalans.includes(val)) bantalans.push(val);
+      }
+      for (let i = 1; i <= 5; i++) {
+        const val = `Sesi ${i}`;
+        if (!sesis.includes(val)) sesis.push(val);
+      }
+      bantalans.sort();
+      sesis.sort();
+
+      bantalans.forEach(b => bantalanSelect.add(new Option(b, b)));
+      sesis.forEach(s => sesiSelect.add(new Option(s, s)));
+
+      const title = document.getElementById('peserta-modal-title');
+      const warn = document.getElementById('peserta-modal-warning');
+      warn.style.display = 'none';
+
+      if (mode === 'edit' && appConfig.participants[pIdx]) {
+        const p = appConfig.participants[pIdx];
+        title.innerHTML = `<i class="fa-solid fa-user-pen"></i> Edit: ${p.name}`;
+        document.getElementById('peserta-input-nama').value = p.name || '';
+        document.getElementById('peserta-input-club').value = p.club || '';
+        bantalanSelect.value = p.bantalan || 'Bantalan 1';
+        sesiSelect.value = p.sesi || 'Sesi 1';
+
+        if (Array.isArray(p.scores) && p.scores.length > 0) {
+          warn.style.display = 'block';
+          warn.innerHTML = `⚠️ Peserta ini sudah punya <strong>${p.scores.length} rambahan tersimpan</strong>. Mengubah nama/klub/bantalan aman, tapi mengubah <strong>sesi</strong> akan memindahkannya ke sesi lain (skor tetap ikut).`;
+        }
+      } else {
+        title.innerHTML = `<i class="fa-solid fa-user-plus"></i> Tambah Peserta Baru`;
+        document.getElementById('peserta-input-nama').value = '';
+        document.getElementById('peserta-input-club').value = '';
+        bantalanSelect.value = 'Bantalan 1';
+        sesiSelect.value = (getUniqueSessions()[activeSessionIndex] || 'Sesi 1');
+      }
+
+      document.getElementById('modal-peserta').classList.add('active');
+      setTimeout(() => document.getElementById('peserta-input-nama').focus(), 100);
+    }
+
+    function closePesertaModal() {
+      document.getElementById('modal-peserta').classList.remove('active');
+      pesertaModalMode = 'add';
+      pesertaModalEditIdx = null;
+    }
+
+    async function savePesertaModal() {
+      if (!appConfig) return;
+      const nama = document.getElementById('peserta-input-nama').value.trim();
+      const club = document.getElementById('peserta-input-club').value.trim();
+      const bantalan = document.getElementById('peserta-input-bantalan').value;
+      const sesi = document.getElementById('peserta-input-sesi').value;
+
+      if (!nama) {
+        alert('Nama pemanah wajib diisi!');
+        document.getElementById('peserta-input-nama').focus();
+        return;
+      }
+
+      const backupParticipants = JSON.parse(JSON.stringify(appConfig.participants));
+      const isAddMode = (pesertaModalMode === 'add');
+
+      if (isAddMode) {
+        appConfig.participants.push({
+          name: nama,
+          club: club || 'Independen',
+          bantalan: bantalan,
+          sesi: sesi,
+          scores: []
+        });
+      } else if (pesertaModalMode === 'edit' && pesertaModalEditIdx !== null) {
+        const p = appConfig.participants[pesertaModalEditIdx];
+        if (!p) return;
+        p.name = nama;
+        p.club = club || 'Independen';
+        p.bantalan = bantalan;
+        p.sesi = sesi;
+      }
+
+      const firebaseParticipants = convertScoresToFirebase(appConfig.participants);
+
+      try {
+        const docRef = doc(db, "sessions", activeSessionDocId);
+        await updateDoc(docRef, {
+          participants: firebaseParticipants,
+          updatedAt: serverTimestamp()
+        });
+        closePesertaModal();
+        if (isAddMode) {
+          activeArcherIndex = appConfig.participants.length - 1;
+          const newP = appConfig.participants[activeArcherIndex];
+          if ((newP.sesi || 'Sesi 1') !== getUniqueSessions()[activeSessionIndex]) {
+            const idx = getUniqueSessions().indexOf(newP.sesi || 'Sesi 1');
+            if (idx >= 0) activeSessionIndex = idx;
+          }
+        }
+        initScoring();
+      } catch (error) {
+        appConfig.participants = backupParticipants;
+        alert("Gagal menyimpan peserta ke server: " + error.message);
+      }
+    }
+
+    async function deletePesertaDirectly(pIdx) {
+      if (!appConfig) return;
+      const p = appConfig.participants[pIdx];
+      if (!p) return;
+
+      const hasScores = Array.isArray(p.scores) && p.scores.length > 0;
+      const msg = hasScores
+        ? `⚠️ Peserta "${p.name}" sudah punya ${p.scores.length} rambahan tersimpan.\n\nMenghapus peserta akan MENGHAPUS semua skornya juga. Lanjutkan?`
+        : `Hapus peserta "${p.name}" dari sesi ini?`;
+      if (!confirm(msg)) return;
+
+      const backupParticipants = JSON.parse(JSON.stringify(appConfig.participants));
+      const backupDrafts = JSON.parse(JSON.stringify(appConfig.liveDrafts || {}));
+
+      appConfig.participants.splice(pIdx, 1);
+
+      const newDrafts = {};
+      Object.keys(appConfig.liveDrafts || {}).forEach(k => {
+        const d = appConfig.liveDrafts[k];
+        if (!d) return;
+        if (Number(d.archerIndex) === pIdx) return;
+        if (Number(d.archerIndex) > pIdx) {
+          d.archerIndex = Number(d.archerIndex) - 1;
+        }
+        newDrafts[String(d.archerIndex)] = d;
+      });
+      appConfig.liveDrafts = newDrafts;
+
+      const firebaseParticipants = convertScoresToFirebase(appConfig.participants);
+
+      try {
+        const docRef = doc(db, "sessions", activeSessionDocId);
+        await updateDoc(docRef, {
+          participants: firebaseParticipants,
+          liveDrafts: newDrafts,
+          updatedAt: serverTimestamp()
+        });
+
+        if (appConfig.participants.length === 0) {
+          activeArcherIndex = 0;
+        } else if (activeArcherIndex >= appConfig.participants.length) {
+          activeArcherIndex = appConfig.participants.length - 1;
+        } else if (pIdx === activeArcherIndex) {
+          activeArcherIndex = Math.min(pIdx, appConfig.participants.length - 1);
+        }
+
+        const uniqueSessions = getUniqueSessions();
+        if (activeSessionIndex >= uniqueSessions.length) activeSessionIndex = 0;
+
+        currentEnd = getArcherActiveEnd(appConfig.participants[activeArcherIndex]);
+        currentArrowsInput = [...getArcherDraftArrows(activeArcherIndex, currentEnd)];
+        initScoring();
+      } catch (error) {
+        appConfig.participants = backupParticipants;
+        appConfig.liveDrafts = backupDrafts;
+        alert("Gagal menghapus peserta dari server: " + error.message);
+      }
+    }
+
+    function openEventModal() {
+      if (!appConfig) return;
+
+      const hasAnyScores = (appConfig.participants || []).some(p =>
+        Array.isArray(p.scores) && p.scores.length > 0
+      );
+      const hasAnyDrafts = Object.keys(appConfig.liveDrafts || {}).length > 0;
+      const hasLockedFields = hasAnyScores || hasAnyDrafts;
+
+      const arrowInput = document.getElementById('event-input-arrow');
+      const endInput = document.getElementById('event-input-end');
+      const warn = document.getElementById('event-modal-warning');
+
+      document.getElementById('event-input-name').value = appConfig.eventName || '';
+      document.getElementById('event-input-location').value = appConfig.location || '';
+      document.getElementById('event-input-busur').value = appConfig.busur || '';
+      document.getElementById('event-input-jarak').value = appConfig.jarak || '';
+      arrowInput.value = appConfig.arrowCount || 3;
+      endInput.value = appConfig.totalEnd || 6;
+
+      if (hasLockedFields) {
+        arrowInput.disabled = true;
+        endInput.disabled = true;
+        warn.style.display = 'block';
+        warn.className = 'crud-event-warning';
+        // 🔥 FIX DEADLOCK: ubah warning text — arahkan ke tombol "Akhiri Sesi"
+        warn.innerHTML = `⚠️ <strong>Arrow per Rambahan</strong> dan <strong>Jumlah Rambahan</strong> tidak bisa diubah karena sudah ada skor/draft tersimpan. Mengubahnya akan membuat perhitungan tidak konsisten.<br><br>Kalau tetap perlu mengubah, klik tombol <strong style="color:#dc2626;">Akhiri Sesi</strong> (🔴) di atas untuk menutup sesi ini, lalu mulai sesi baru dengan pengaturan berbeda.`;
+      } else {
+        arrowInput.disabled = false;
+        endInput.disabled = false;
+        warn.style.display = 'block';
+        warn.className = 'crud-event-warning info';
+        warn.innerHTML = `ℹ️ Belum ada skor tersimpan. Semua field boleh diubah.`;
+      }
+
+      document.getElementById('modal-event').classList.add('active');
+    }
+
+    function closeEventModal() {
+      document.getElementById('modal-event').classList.remove('active');
+    }
+
+    async function saveEventModal() {
+      if (!appConfig) return;
+
+      const newName = document.getElementById('event-input-name').value.trim();
+      const newLocation = document.getElementById('event-input-location').value.trim();
+      const newBusur = document.getElementById('event-input-busur').value.trim();
+      const newJarak = document.getElementById('event-input-jarak').value.trim();
+      const newArrow = parseInt(document.getElementById('event-input-arrow').value, 10);
+      const newEnd = parseInt(document.getElementById('event-input-end').value, 10);
+
+      if (!newName) { alert('Nama acara wajib diisi!'); return; }
+      if (!newBusur) { alert('Jenis busur wajib diisi!'); return; }
+      if (!newJarak) { alert('Jarak wajib diisi!'); return; }
+      if (!newArrow || newArrow < 1 || newArrow > 20) { alert('Arrow per rambahan harus 1-20!'); return; }
+      if (!newEnd || newEnd < 1 || newEnd > 30) { alert('Jumlah rambahan harus 1-30!'); return; }
+
+      const hasAnyScores = (appConfig.participants || []).some(p =>
+        Array.isArray(p.scores) && p.scores.length > 0
+      );
+      const hasAnyDrafts = Object.keys(appConfig.liveDrafts || {}).length > 0;
+
+      if (hasAnyScores || hasAnyDrafts) {
+        if (newArrow !== Number(appConfig.arrowCount)) {
+          alert('Arrow per Rambahan tidak bisa diubah saat sudah ada skor tersimpan.');
+          return;
+        }
+        if (newEnd !== Number(appConfig.totalEnd)) {
+          alert('Jumlah Rambahan tidak bisa diubah saat sudah ada skor tersimpan.');
+          return;
+        }
+      } else {
+        const maxEndDone = Math.max(0, ...(appConfig.participants || []).map(p =>
+          Array.isArray(p.scores) ? p.scores.length : 0
+        ));
+        if (newEnd < maxEndDone) {
+          alert(`Jumlah Rambahan baru (${newEnd}) lebih kecil dari end yang sudah diselesaikan (${maxEndDone}). Tidak bisa disimpan.`);
+          return;
+        }
+      }
+
+      const backup = {
+        eventName: appConfig.eventName,
+        location: appConfig.location,
+        busur: appConfig.busur,
+        jarak: appConfig.jarak,
+        arrowCount: appConfig.arrowCount,
+        totalEnd: appConfig.totalEnd
+      };
+
+      appConfig.eventName = newName;
+      appConfig.location = newLocation || 'Lapangan Panahan';
+      appConfig.busur = newBusur;
+      appConfig.jarak = newJarak;
+      appConfig.arrowCount = newArrow;
+      appConfig.totalEnd = newEnd;
+
+      try {
+        const docRef = doc(db, "sessions", activeSessionDocId);
+        await updateDoc(docRef, {
+          eventName: appConfig.eventName,
+          location: appConfig.location,
+          busur: appConfig.busur,
+          jarak: appConfig.jarak,
+          arrowCount: appConfig.arrowCount,
+          totalEnd: appConfig.totalEnd,
+          updatedAt: serverTimestamp()
+        });
+        closeEventModal();
+        updateSessionInfoHeader();
+        renderArrowBoxes();
+        renderAllParticipantsSummary();
+      } catch (error) {
+        Object.assign(appConfig, backup);
+        alert("Gagal menyimpan perubahan event ke server: " + error.message);
+      }
+    }
+
     // ============================================================
-    // 🔥 FIX: restartToSetup tidak menghapus liveDrafts
+    // 🔥 FIX DEADLOCK: Pause sesi (bisa dilanjutkan)
     // ============================================================
-    async function restartToSetup() {
-      const konfirmasi = confirm("Apakah Anda yakin ingin mengakhiri sesi ini? Data yang sudah tersimpan tidak akan hilang.");
+    async function pauseSession() {
+      const konfirmasi = confirm(
+        "Pause sesi ini?\n\n" +
+        "• Data skor & draft akan disimpan.\n" +
+        "• Sesi bisa dilanjutkan dari halaman Setup.\n\n" +
+        "Lanjutkan pause?"
+      );
       if (!konfirmasi) return;
 
-      // 🔥 FIX: sync draft terakhir dulu SEBELUM pindah halaman
       clearTimeout(liveSyncTimer);
       await syncLiveDraftToFirebase(false);
-      // Beri jeda agar updateDoc benar-benar committed ke Firestore
       await new Promise(r => setTimeout(r, 300));
 
-      // 🔥 FIX: set flag agar beforeunload tidak blokir redirect
       isIntentionalLeave = true;
 
       const accountKey = getAccountKey();
       const docRef = doc(db, "sessions", activeSessionDocId);
       try {
-        // 🔥 FIX: ganti status ke "paused" (bukan "completed"),
-        // JANGAN hapus liveDrafts agar draft bisa dilanjutkan
         await updateDoc(docRef, {
           status: "paused",
           activeLiveInput: null
         });
       } catch (err) {
-        console.error("Gagal update status sesi:", err);
+        console.error("Gagal pause sesi:", err);
+        alert("Gagal pause sesi: " + err.message);
+        isIntentionalLeave = false;
+        return;
       }
 
       sessionStorage.removeItem(`archeryConfig_${accountKey}`);
       localStorage.removeItem(`archeryConfig_${accountKey}`);
       localStorage.removeItem('archeryConfig');
       window.location.replace('home.html');
+    }
+
+    // ============================================================
+    // 🔥 FIX DEADLOCK: Akhiri sesi permanen (arsip + completed)
+    // ============================================================
+    async function endSessionPermanently() {
+      const konfirmasi = confirm(
+        "⚠️ Akhiri sesi ini secara PERMANEN?\n\n" +
+        "• Data skor akan diarsipkan ke Riwayat Sesi.\n" +
+        "• Sesi aktif akan ditutup (status: completed).\n" +
+        "• Kamu bisa mulai sesi baru dengan pengaturan berbeda (arrow/end).\n\n" +
+        "Lanjutkan?"
+      );
+      if (!konfirmasi) return;
+
+      clearTimeout(liveSyncTimer);
+      await syncLiveDraftToFirebase(false);
+      await new Promise(r => setTimeout(r, 300));
+
+      isIntentionalLeave = true;
+
+      const accountKey = getAccountKey();
+      const docRef = doc(db, "sessions", activeSessionDocId);
+
+      try {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const firebaseParticipants = convertScoresToFirebase(appConfig.participants);
+        const activeUser = getActiveUser();
+
+        await addDoc(collection(db, "history"), {
+          ownerEmail: String(activeUser.email || '').trim().toLowerCase(),
+          eventName: appConfig.eventName || 'Sesi Latihan Panahan',
+          location: appConfig.location || 'Lapangan Panahan',
+          date: dateStr,
+          busur: appConfig.busur,
+          jarak: appConfig.jarak,
+          arrowCount: appConfig.arrowCount,
+          totalEnd: appConfig.totalEnd,
+          participants: firebaseParticipants,
+          endReason: 'ended_by_user',
+          createdAt: serverTimestamp()
+        });
+
+        await updateDoc(docRef, {
+          status: "completed",
+          activeLiveInput: null,
+          liveDrafts: {},
+          endedAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Gagal akhiri sesi:", err);
+        alert("Gagal mengakhiri sesi: " + err.message + "\n\nCoba lagi atau refresh halaman.");
+        isIntentionalLeave = false;
+        return;
+      }
+
+      sessionStorage.removeItem(`archeryConfig_${accountKey}`);
+      localStorage.removeItem(`archeryConfig_${accountKey}`);
+      localStorage.removeItem('archeryConfig');
+      window.location.replace('home.html');
+    }
+
+    // 🔥 FIX DEADLOCK: alias lama untuk kompatibilitas
+    async function restartToSetup() {
+      return pauseSession();
     }
 
     document.addEventListener("DOMContentLoaded", async function () {
@@ -1413,6 +1890,19 @@
     window.handleVirtualTargetClick = handleVirtualTargetClick;
     window.zoomTarget = zoomTarget;
     window.resetTargetView = resetTargetView;
+
+    window.openPesertaModal = openPesertaModal;
+    window.closePesertaModal = closePesertaModal;
+    window.savePesertaModal = savePesertaModal;
+    window.deletePesertaDirectly = deletePesertaDirectly;
+
+    window.openEventModal = openEventModal;
+    window.closeEventModal = closeEventModal;
+    window.saveEventModal = saveEventModal;
+
+    // 🔥 FIX DEADLOCK: expose fungsi baru
+    window.pauseSession = pauseSession;
+    window.endSessionPermanently = endSessionPermanently;
   </script>
 </body>
 </html>
