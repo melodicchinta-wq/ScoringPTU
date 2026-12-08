@@ -72,8 +72,8 @@
         <p id="expired-desc" style="color: #64748b; font-size: 0.8rem; line-height: 1.4; margin-bottom: 10px;"></p>
         <div class="bank-box">
           <div style="font-size: 0.7rem; color: #64748b; margin-bottom: 6px; font-weight: 700; text-transform: uppercase;">💳 Pembayaran Sewa / Aktivasi:</div>
-          <div class="bank-item"><span>Bank BRI:</span> <span style="color:#4f46e5;">123890 adminPhone</span></div>
-          <div class="bank-item"><span>DANA :</span> <span style="color:#0284c7;">1234567890</span></div>
+          <div class="bank-item"><span>Bank BRI:</span> <span style="color:#4f46e5;">4440 0100 8483 501</span></div>
+          <div class="bank-item"><span>DANA :</span> <span style="color:#0284c7;">0895324420419</span></div>
         </div>
         <div class="qr-container">
           <span style="font-size: 0.75rem; font-weight: 700; color: #334155; margin-bottom: 8px;"><i class="fa-solid fa-qrcode"></i> Scan QR untuk Minta Akses WA:</span>
@@ -113,7 +113,7 @@
       const club = document.getElementById('login-club').value.trim();
       const isAdminEmail = (email === "mimin@gmail.com");
 
-      const adminPhone = "621234567890";
+      const adminPhone = "62895324420419";
       const waText = `Halo Admin, saya ingin konfirmasi sewa website SCORINGPTU untuk akun:%0A- Nama: ${name}%0A- Email: ${email}%0A- Klub: ${club}%0A%0ABerikut bukti pembayarannya.`;
       const finalWaUrl = `https://api.whatsapp.com/send?phone=${adminPhone}&text=${waText}`;
       const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(finalWaUrl)}`;
@@ -168,11 +168,11 @@
             const expiredDateStr = expiryTime > 0 ? new Date(expiryTime).toLocaleDateString('id-ID') : 'sebelumnya';
             document.getElementById('status-icon').innerText = '❌';
             document.getElementById('status-title').innerText = 'Masa Sewa Telah Kedaluwarsa';
-            document.getElementById('expired-desc').innerHTML = `Akun <strong>${name}</strong> (${email}) habis pada <strong>${expiredDateStr}</strong>. Silakan perpanjang ke Admin.`;
+            document.getElementById('expired-desc').innerHTML = `Akun <strong>${name}</strong> (${email}) habis pada <strong>${expiredDateStr}</strong>. Silakan perpanjang ke Admin. Biaya bisa negosiasi ke Admin`;
           } else {
             document.getElementById('status-icon').innerText = '⏳';
             document.getElementById('status-title').innerText = 'Belum Aktif';
-            document.getElementById('expired-desc').innerHTML = `Halo <strong>${name}</strong>, akun Anda belum aktif. Silakan konfirmasi pembayaran ke Admin.`;
+            document.getElementById('expired-desc').innerHTML = `Halo <strong>${name}</strong>, akun Anda belum aktif. Silakan konfirmasi pembayaran ke Admin. Biayanya bisa negosiasi ke Admin`;
           }
           document.getElementById('wa-link').href = finalWaUrl;
           document.getElementById('qr-code-img').src = qrApiUrl;
