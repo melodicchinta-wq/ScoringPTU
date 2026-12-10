@@ -8,11 +8,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
-    /* ================= RESET & BASE ================= */
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
     body { background-color: #f3f5f9; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
     
-    /* ================= NAVBAR ================= */
     .desktop-navbar { background-color: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 14px 8%; position: sticky; top: 0; z-index: 90; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02); }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; color: #0f172a; }
     .brand-icon { background-color: #18191c; color: #ffffff; padding: 6px 10px; border-radius: 12px; font-size: 1rem; }
@@ -25,7 +23,6 @@
     .role-select { background-color: #18191c; color: #ffffff; border: 1px solid #e2e8f0; padding: 8px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; outline: none; transition: all 0.2s ease; }
     .role-select:hover { background-color: #0f172a; }
 
-    /* ================= MOBILE SIDEBAR ================= */
     .btn-hamburger-mobile { display: none; background: none; border: none; font-size: 1.4rem; color: #0f172a; cursor: pointer; }
     .mobile-sidebar-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); z-index: 200; display: none; }
     .mobile-sidebar-overlay.active { display: block; }
@@ -35,22 +32,18 @@
     .mobile-nav-menu a { color: #94a3b8; text-decoration: none; padding: 12px 16px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
     .mobile-nav-menu a.active, .mobile-nav-menu a:hover { background-color: rgba(255, 255, 255, 0.15); color: #ffffff; }
 
-    /* ================= MAIN CONTENT ================= */
     main { max-width: 900px; width: 100%; margin: 0 auto; padding: 24px 20px 60px 20px; flex: 1; }
     .page-navigation { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
     .btn-back { width: 40px; height: 40px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; color: #0f172a; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(0,0,0,0.02); transition: all 0.2s; }
     .btn-back:hover { background: #f8fafc; transform: translateX(-2px); }
 
-    /* Mode Toggle (Solo/Group) */
     .mode-toggle-card { background: #ffffff; padding: 6px; border-radius: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
     .btn-mode { padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.88rem; cursor: pointer; background: transparent; color: #64748b; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; }
     .btn-mode.active { background-color: #18191c; color: #ffffff; box-shadow: 0 4px 12px rgba(24, 25, 28, 0.15); }
 
-    /* Cards */
     .dashboard-card { background: #ffffff; border-radius: 20px; padding: 24px; margin-bottom: 20px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02); }
     .card-header-title { font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
     
-    /* Grid Forms */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 650px) { .grid-2 { grid-template-columns: 1fr; } }
     
@@ -59,7 +52,6 @@
     .form-control { background-color: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; padding: 12px 16px; border-radius: 12px; font-size: 0.9rem; outline: none; font-weight: 600; width: 100%; transition: all 0.2s; }
     .form-control:focus { border-color: #6366f1; background-color: #ffffff; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
 
-    /* Tombol-tombol Opsi (Jarak) */
     .grid-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 10px; }
     .btn-option { background-color: #f8fafc; border: 1px solid #e2e8f0; color: #475569; padding: 12px 8px; border-radius: 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; transition: all 0.2s; }
     .btn-option:hover { background-color: #f1f5f9; }
@@ -68,7 +60,6 @@
     .btn-link { background: none; border: none; color: #4f46e5; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: color 0.2s; }
     .btn-link:hover { color: #3730a3; }
 
-    /* Peserta */
     .participant-row { background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 16px; margin-bottom: 12px; display: grid; grid-template-columns: 2fr 2fr 1fr 1fr auto; gap: 12px; align-items: center; }
     @media (max-width: 850px) { .participant-row { grid-template-columns: 1fr 1fr; gap: 10px; } }
     @media (max-width: 500px) { .participant-row { grid-template-columns: 1fr; } }
@@ -76,29 +67,27 @@
     .btn-danger { background-color: #fee2e2; border: 1px solid #fecaca; color: #ef4444; padding: 12px; border-radius: 12px; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
     .btn-danger:hover { background-color: #fecaca; }
 
-    /* Tombol Utama */
     .btn-submit { width: 100%; background-color: #18191c; color: #ffffff; font-weight: 800; font-size: 1rem; padding: 18px; border-radius: 16px; border: none; cursor: pointer; box-shadow: 0 6px 20px rgba(24, 25, 28, 0.15); display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.2s; }
     .btn-submit:hover { background-color: #0f172a; transform: translateY(-2px); }
 
-    /* Modal CRUD */
     .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
     .modal.active { display: flex; }
     .modal-content { background: #ffffff; border-radius: 24px; width: 100%; max-width: 420px; padding: 24px; border: 1px solid #e2e8f0; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
     .modal-item-list { max-height: 180px; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
     .modal-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 600; }
 
-    /* Footer */
     .desktop-footer { display: block; background: #222; color: white; text-align: center; padding: 20px; margin-top: 50px; }
     .mobile-footer-text { display: none; }
 
-    /* 🔥 MULTI-DEVICE: indikator live sync */
     .live-sync-indicator { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; font-weight: 700; color: #10b981; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 20px; }
     .live-sync-indicator.offline { color: #ef4444; background: #fef2f2; border-color: #fecaca; }
     .live-sync-indicator .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite; }
     .live-sync-indicator.offline .dot { background: #ef4444; animation: none; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .event-sync-indicator { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; font-weight: 700; color: #6366f1; background: #eef2ff; border: 1px solid #c7d2fe; padding: 4px 10px; border-radius: 20px; }
+    .event-sync-indicator .dot { width: 7px; height: 7px; border-radius: 50%; background: #6366f1; animation: pulse 1.5s infinite; }
     
-    /* ================= RESPONSIVE BREAKPOINTS ================= */
     @media (max-width: 900px) {
       .nav-links-desktop { display: none; }
       .btn-hamburger-mobile { display: block; }
@@ -112,7 +101,6 @@
 </head>
 <body>
 
-  <!-- NAVBAR DESKTOP -->
   <header class="desktop-navbar">
     <div style="display: flex; align-items: center; gap: 12px;">
       <button class="btn-hamburger-mobile" onclick="toggleMobileSidebar()">
@@ -148,7 +136,6 @@
     </div>
   </header>
 
-  <!-- SIDEBAR MOBILE -->
   <div class="mobile-sidebar-overlay" id="mobile-overlay" onclick="toggleMobileSidebar()"></div>
   <aside class="mobile-sidebar" id="mobile-sidebar">
     <div>
@@ -178,7 +165,7 @@
       </nav>
     </div>
     <div class="mobile-footer-text" style="font-size: 0.75rem; color: #94a3b8; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px;">
-      <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah</p>
+      <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah </p>
     </div>
   </aside>
 
@@ -191,7 +178,6 @@
       </div>
     </div>
 
-    <!-- BANNER PERINGATAN JIKA SESI SEDANG BERJALAN / PAUSED -->
     <div id="session-active-banner" style="display: none; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #f59e0b; border-radius: 16px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.1);">
       <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; color: #b45309; margin-bottom: 6px; font-size: 0.95rem;">
         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -202,7 +188,6 @@
       </p>
     </div>
 
-    <!-- Toggle Solo / Bareng -->
     <div class="mode-toggle-card" id="mode-toggle-wrapper">
       <button type="button" class="btn-mode" id="btn-solo" onclick="setMode('solo')">
         <i class="fa-solid fa-user"></i> Solo
@@ -213,24 +198,23 @@
     </div>
 
     <form onsubmit="event.preventDefault();">
-      <!-- KARTU 1: INFO ACARA -->
       <div class="dashboard-card" id="event-info-card">
         <div class="card-header-title">
           <span>🚩 Informasi Acara</span>
+          <span class="event-sync-indicator" title="Setup event tersinkron realtime antar HP"><span class="dot"></span> Tersinkron</span>
         </div>
         <div class="grid-2">
           <div class="form-group">
             <label>Nama Acara / Sesi Latihan</label>
-            <input type="text" id="event-name" class="form-control" value="Internal Match">
+            <input type="text" id="event-name" class="form-control" value="Internal Match" autocomplete="off">
           </div>
           <div class="form-group">
             <label>Lokasi / Lapangan</label>
-            <input type="text" id="event-location" class="form-control" value="Lapangan Panahan">
+            <input type="text" id="event-location" class="form-control" value="Lapangan Panahan" autocomplete="off">
           </div>
         </div>
       </div>
 
-      <!-- KARTU 2: ATURAN MAIN -->
       <div class="dashboard-card">
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
@@ -267,7 +251,6 @@
         </div>
       </div>
 
-      <!-- KARTU 3: PESERTA -->
       <div class="dashboard-card" id="participants-card">
         <div class="card-header-title" style="flex-wrap: wrap; gap: 10px;">
           <span>👥 Daftar Peserta Panahan</span>
@@ -300,7 +283,6 @@
     </form>
   </main>
 
-  <!-- MODAL CRUD KUSTOM -->
   <div class="modal" id="modal-crud">
     <div class="modal-content">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -321,12 +303,9 @@
   </div>
 
   <footer class="desktop-footer">
-    <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah</p>
+    <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah </p>
   </footer>
 
-  <!-- ========================================== -->
-  <!-- IMPORT FIREBASE SDK -->
-  <!-- ========================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import {
@@ -334,9 +313,6 @@
       getDocs, addDoc, onSnapshot, deleteDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    // ==========================================
-    // KONFIGURASI FIREBASE
-    // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyBO7QmIO80laPQUqKj80C-QZ74ZHPK6WJA",
       authDomain: "scoringptu.firebaseapp.com",
@@ -356,7 +332,19 @@
     let activeType = '';
     let isSoloMode = false;
     
-    let masterBantalan = ["Bantalan 1", "Bantalan 2", "Bantalan 3", "Bantalan 4", "Bantalan 5", "Bantalan 6", "Bantalan 7", "Bantalan 8", "Bantalan 9", "Bantalan 10", "Bantalan 11", "Bantalan 12", "Bantalan 13", "Bantalan 14", "Bantalan 15", "Bantalan 16", "Bantalan 17", "Bantalan 18", "Bantalan 19", "Bantalan 20", "Bantalan 21", "Bantalan 22", "Bantalan 23", "Bantalan 24", "Bantalan 25"];
+    // 🔥 BANTALAN BARU: 40 opsi format A-D
+    let masterBantalan = [
+      "Bantalan 1A", "Bantalan 2A", "Bantalan 3A", "Bantalan 4A",
+      "Bantalan 1B", "Bantalan 2B", "Bantalan 3B", "Bantalan 4B",
+      "Bantalan 1C", "Bantalan 2C", "Bantalan 3C", "Bantalan 4C",
+      "Bantalan 1D", "Bantalan 2D", "Bantalan 3D", "Bantalan 4D",
+      "Bantalan 5A", "Bantalan 5B", "Bantalan 5C", "Bantalan 5D",
+      "Bantalan 6A", "Bantalan 6B", "Bantalan 6C", "Bantalan 6D",
+      "Bantalan 7A", "Bantalan 7B", "Bantalan 7C", "Bantalan 7D",
+      "Bantalan 8A", "Bantalan 8B", "Bantalan 8C", "Bantalan 8D",
+      "Bantalan 9A", "Bantalan 9B", "Bantalan 9C", "Bantalan 9D",
+      "Bantalan 10A", "Bantalan 10B", "Bantalan 10C", "Bantalan 10D"
+    ];
     let masterSesi = ["Sesi 1", "Sesi 2", "Sesi 3"];
     let masterBusur = ["Traditional Bow", "Kasumedangan", "Recurve Bow", "Compound Bow", "Barebow"];
     let masterJarak = ["5 m", "10 m", "15 m", "12 m","18 m", "20 m", "25 m","30 m", "50 m"];
@@ -366,18 +354,32 @@
 
     let isFormLockedByActiveSession = false;
 
-    // 🔥 MULTI-DEVICE: state roster realtime
+    // Roster realtime
     let liveRosterRows = [];
     let unsubscribeRoster = null;
     let focusedRowId = null;
     const rowSaveTimers = {};
 
-    // 🔥 FIX KEYBOARD: track kapan terakhir kali kita menulis ke server
-    // supaya snapshot echo yang datang terlalu cepat bisa diabaikan
+    // Fix keyboard: track kapan terakhir kali menulis ke server
     let lastLocalWriteAt = 0;
-    const LOCAL_WRITE_GRACE_MS = 1500; // 1.5 detik grace period
+    const LOCAL_WRITE_GRACE_MS = 1500;
 
-    // 🔥 MULTI-DEVICE: id client per tab
+    // Realtime event setup
+    let eventSetup = {
+      eventName: 'Internal Match',
+      location: 'Lapangan Panahan',
+      busur: 'Traditional Bow',
+      jarak: '18 m',
+      arrowCount: '3',
+      totalEnd: '5'
+    };
+    let unsubscribeEventSetup = null;
+    let isEventSetupInitialized = false;
+    let lastEventSetupWriteAt = 0;
+    const EVENT_SETUP_GRACE_MS = 1500;
+    const eventSetupDebounceTimers = {};
+
+    // Client ID per tab
     const clientId = (() => {
       let id = sessionStorage.getItem('homeClientId');
       if (!id) {
@@ -412,6 +414,10 @@
       return collection(db, "rosters", getAccountKey(), "entries");
     }
 
+    function getEventSetupDocRef() {
+      return doc(db, "eventSetups", getAccountKey());
+    }
+
     function newRowId() {
       return 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     }
@@ -422,7 +428,7 @@
       if (online) {
         el.classList.remove('offline');
         el.innerHTML = '<span class="dot"></span> Live';
-        el.title = 'Tersambung realtime ke server. Perubahan dari HP lain akan muncul otomatis.';
+        el.title = 'Tersambung realtime ke server.';
       } else {
         el.classList.add('offline');
         el.innerHTML = '<span class="dot"></span> Offline';
@@ -431,7 +437,293 @@
     }
 
     // =========================================================================
-    // 🔥 FIX KEYBOARD: LISTENER ROSTER DENGAN SKIP ECHO
+    // 🔥 MIGRASI: sinkronkan masterBantalan di Firestore dengan array di kode
+    // =========================================================================
+    async function migrateMasterBantalan() {
+      try {
+        const docRef = getEventSetupDocRef();
+        const docSnap = await getDoc(docRef);
+
+        if (!docSnap.exists()) return;
+
+        const data = docSnap.data();
+        const firestoreBantalan = Array.isArray(data.masterBantalan) ? data.masterBantalan : [];
+
+        const isSame = firestoreBantalan.length === masterBantalan.length &&
+          firestoreBantalan.every((val, i) => val === masterBantalan[i]);
+
+        if (isSame) return;
+
+        console.log('[Migrasi] Update masterBantalan Firestore:', firestoreBantalan.length, '→', masterBantalan.length, 'opsi');
+
+        await setDoc(docRef, {
+          masterBantalan: masterBantalan,
+          updatedAt: Date.now(),
+          updatedBy: clientId
+        }, { merge: true });
+
+        const snap = await getDocs(getRosterCollectionRef());
+        const promises = [];
+        snap.forEach(d => {
+          const row = d.data();
+          if (!masterBantalan.includes(row.bantalan)) {
+            promises.push(setDoc(doc(getRosterCollectionRef(), d.id), {
+              bantalan: masterBantalan[0],
+              updatedAt: Date.now(),
+              updatedBy: clientId
+            }, { merge: true }));
+          }
+        });
+        if (promises.length > 0) {
+          await Promise.all(promises);
+          console.log('[Migrasi] Update', promises.length, 'peserta dengan bantalan tidak valid → default ke', masterBantalan[0]);
+        }
+
+        lastLocalWriteAt = Date.now();
+        lastEventSetupWriteAt = Date.now();
+      } catch (err) {
+        console.warn('[Migrasi] Gagal migrasi masterBantalan:', err);
+      }
+    }
+
+    // =========================================================================
+    // REALTIME EVENT SETUP: LISTENER
+    // =========================================================================
+    function listenToEventSetup() {
+      if (unsubscribeEventSetup) unsubscribeEventSetup();
+      const docRef = getEventSetupDocRef();
+
+      unsubscribeEventSetup = onSnapshot(docRef, (docSnap) => {
+        const isFirst = !isEventSetupInitialized;
+
+        if (!docSnap.exists()) {
+          if (isFirst) {
+            isEventSetupInitialized = true;
+            eventSetup = {
+              eventName: 'Internal Match',
+              location: 'Lapangan Panahan',
+              busur: 'Traditional Bow',
+              jarak: '18 m',
+              arrowCount: '3',
+              totalEnd: '5'
+            };
+            scheduleEventSetupSave('init');
+            applyEventSetupToUI();
+          }
+          return;
+        }
+
+        const d = docSnap.data();
+        const now = Date.now();
+        const withinGrace = (now - lastEventSetupWriteAt) < EVENT_SETUP_GRACE_MS;
+
+        eventSetup = {
+          eventName: d.eventName || 'Internal Match',
+          location: d.location || 'Lapangan Panahan',
+          busur: d.busur || 'Traditional Bow',
+          jarak: d.jarak || '18 m',
+          arrowCount: d.arrowCount || '3',
+          totalEnd: d.totalEnd || '5'
+        };
+
+        if (Array.isArray(d.masterBusur)) masterBusur = d.masterBusur;
+        if (Array.isArray(d.masterJarak)) masterJarak = d.masterJarak;
+        if (Array.isArray(d.masterArrow)) masterArrow = d.masterArrow;
+        if (Array.isArray(d.masterRambahan)) masterRambahan = d.masterRambahan;
+        if (Array.isArray(d.masterBantalan)) masterBantalan = d.masterBantalan;
+        if (Array.isArray(d.masterSesi)) masterSesi = d.masterSesi;
+
+        if (isFirst) {
+          isEventSetupInitialized = true;
+          applyEventSetupToUI();
+        } else if (!withinGrace) {
+          reconcileEventSetupUI();
+        }
+      }, (err) => {
+        console.error('Event setup snapshot error:', err);
+        const fallback = localStorage.getItem(`eventSetup_${getAccountKey()}`);
+        if (fallback && !isEventSetupInitialized) {
+          try {
+            const parsed = JSON.parse(fallback);
+            eventSetup = { ...eventSetup, ...parsed };
+            if (Array.isArray(parsed.masterBusur)) masterBusur = parsed.masterBusur;
+            if (Array.isArray(parsed.masterJarak)) masterJarak = parsed.masterJarak;
+            if (Array.isArray(parsed.masterArrow)) masterArrow = parsed.masterArrow;
+            if (Array.isArray(parsed.masterRambahan)) masterRambahan = parsed.masterRambahan;
+            if (Array.isArray(parsed.masterBantalan)) masterBantalan = parsed.masterBantalan;
+            if (Array.isArray(parsed.masterSesi)) masterSesi = parsed.masterSesi;
+            isEventSetupInitialized = true;
+            applyEventSetupToUI();
+          } catch (e) {}
+        }
+      });
+    }
+
+    function applyEventSetupToUI() {
+      const eventNameEl = document.getElementById('event-name');
+      const eventLocationEl = document.getElementById('event-location');
+      if (eventNameEl && eventNameEl.value !== eventSetup.eventName) eventNameEl.value = eventSetup.eventName;
+      if (eventLocationEl && eventLocationEl.value !== eventSetup.location) eventLocationEl.value = eventSetup.location;
+
+      renderAllOptions();
+
+      const selectBusur = document.getElementById('select-busur');
+      if (selectBusur) selectBusur.value = eventSetup.busur;
+
+      const selectArrow = document.getElementById('select-arrow');
+      if (selectArrow) selectArrow.value = eventSetup.arrowCount;
+
+      const selectRambahan = document.getElementById('select-rambahan');
+      if (selectRambahan) selectRambahan.value = eventSetup.totalEnd;
+
+      document.querySelectorAll('#grid-jarak .btn-option').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText === eventSetup.jarak);
+      });
+    }
+
+    function reconcileEventSetupUI() {
+      const eventNameEl = document.getElementById('event-name');
+      const eventLocationEl = document.getElementById('event-location');
+      const selectBusur = document.getElementById('select-busur');
+      const selectArrow = document.getElementById('select-arrow');
+      const selectRambahan = document.getElementById('select-rambahan');
+
+      if (eventNameEl && eventNameEl !== document.activeElement && eventNameEl.value !== eventSetup.eventName) {
+        eventNameEl.value = eventSetup.eventName;
+      }
+      if (eventLocationEl && eventLocationEl !== document.activeElement && eventLocationEl.value !== eventSetup.location) {
+        eventLocationEl.value = eventSetup.location;
+      }
+      if (selectBusur && selectBusur !== document.activeElement && selectBusur.value !== eventSetup.busur) {
+        selectBusur.value = eventSetup.busur;
+      }
+      if (selectArrow && selectArrow !== document.activeElement && selectArrow.value !== eventSetup.arrowCount) {
+        selectArrow.value = eventSetup.arrowCount;
+      }
+      if (selectRambahan && selectRambahan !== document.activeElement && selectRambahan.value !== eventSetup.totalEnd) {
+        selectRambahan.value = eventSetup.totalEnd;
+      }
+
+      renderAllOptions();
+
+      if (selectBusur && selectBusur !== document.activeElement) selectBusur.value = eventSetup.busur;
+      if (selectArrow && selectArrow !== document.activeElement) selectArrow.value = eventSetup.arrowCount;
+      if (selectRambahan && selectRambahan !== document.activeElement) selectRambahan.value = eventSetup.totalEnd;
+
+      document.querySelectorAll('#grid-jarak .btn-option').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText === eventSetup.jarak);
+      });
+    }
+
+    function scheduleEventSetupSave(fieldKey) {
+      const key = fieldKey || 'general';
+      if (eventSetupDebounceTimers[key]) clearTimeout(eventSetupDebounceTimers[key]);
+      eventSetupDebounceTimers[key] = setTimeout(() => {
+        saveEventSetupToFirebase();
+      }, 700);
+    }
+
+    async function saveEventSetupToFirebase() {
+      if (isFormLockedByActiveSession) return;
+      lastEventSetupWriteAt = Date.now();
+      try {
+        const eventNameEl = document.getElementById('event-name');
+        const eventLocationEl = document.getElementById('event-location');
+        const selectBusur = document.getElementById('select-busur');
+        const selectArrow = document.getElementById('select-arrow');
+        const selectRambahan = document.getElementById('select-rambahan');
+
+        if (eventNameEl) eventSetup.eventName = eventNameEl.value;
+        if (eventLocationEl) eventSetup.location = eventLocationEl.value;
+        if (selectBusur && selectBusur.value) eventSetup.busur = selectBusur.value;
+        if (selectArrow && selectArrow.value) eventSetup.arrowCount = selectArrow.value;
+        if (selectRambahan && selectRambahan.value) eventSetup.totalEnd = selectRambahan.value;
+
+        await setDoc(getEventSetupDocRef(), {
+          eventName: eventSetup.eventName,
+          location: eventSetup.location,
+          busur: eventSetup.busur,
+          jarak: eventSetup.jarak,
+          arrowCount: eventSetup.arrowCount,
+          totalEnd: eventSetup.totalEnd,
+          masterBusur: masterBusur,
+          masterJarak: masterJarak,
+          masterArrow: masterArrow,
+          masterRambahan: masterRambahan,
+          masterBantalan: masterBantalan,
+          masterSesi: masterSesi,
+          updatedAt: Date.now(),
+          updatedBy: clientId
+        }, { merge: true });
+
+        localStorage.setItem(`eventSetup_${getAccountKey()}`, JSON.stringify({
+          ...eventSetup,
+          masterBusur, masterJarak, masterArrow, masterRambahan, masterBantalan, masterSesi
+        }));
+      } catch (err) {
+        console.error('Gagal simpan event setup:', err);
+      }
+    }
+
+    function attachEventSetupListeners() {
+      const eventNameEl = document.getElementById('event-name');
+      const eventLocationEl = document.getElementById('event-location');
+      const selectBusur = document.getElementById('select-busur');
+      const selectArrow = document.getElementById('select-arrow');
+      const selectRambahan = document.getElementById('select-rambahan');
+
+      if (eventNameEl) {
+        eventNameEl.addEventListener('input', () => {
+          eventSetup.eventName = eventNameEl.value;
+          scheduleEventSetupSave('eventName');
+        });
+        eventNameEl.addEventListener('blur', () => {
+          if (eventSetupDebounceTimers['eventName']) {
+            clearTimeout(eventSetupDebounceTimers['eventName']);
+            delete eventSetupDebounceTimers['eventName'];
+          }
+          saveEventSetupToFirebase();
+        });
+      }
+
+      if (eventLocationEl) {
+        eventLocationEl.addEventListener('input', () => {
+          eventSetup.location = eventLocationEl.value;
+          scheduleEventSetupSave('location');
+        });
+        eventLocationEl.addEventListener('blur', () => {
+          if (eventSetupDebounceTimers['location']) {
+            clearTimeout(eventSetupDebounceTimers['location']);
+            delete eventSetupDebounceTimers['location'];
+          }
+          saveEventSetupToFirebase();
+        });
+      }
+
+      if (selectBusur) {
+        selectBusur.addEventListener('change', () => {
+          eventSetup.busur = selectBusur.value;
+          scheduleEventSetupSave('busur');
+        });
+      }
+
+      if (selectArrow) {
+        selectArrow.addEventListener('change', () => {
+          eventSetup.arrowCount = selectArrow.value;
+          scheduleEventSetupSave('arrowCount');
+        });
+      }
+
+      if (selectRambahan) {
+        selectRambahan.addEventListener('change', () => {
+          eventSetup.totalEnd = selectRambahan.value;
+          scheduleEventSetupSave('totalEnd');
+        });
+      }
+    }
+
+    // =========================================================================
+    // ROSTER REALTIME LISTENER
     // =========================================================================
     function listenToRoster() {
       if (unsubscribeRoster) unsubscribeRoster();
@@ -447,7 +739,7 @@
             id: docSnap.id,
             name: d.name || '',
             club: d.club || '',
-            bantalan: d.bantalan || 'Bantalan 1',
+            bantalan: d.bantalan || masterBantalan[0],
             sesi: d.sesi || 'Sesi 1',
             updatedAt: d.updatedAt || 0,
             updatedBy: d.updatedBy || ''
@@ -456,8 +748,6 @@
 
         rows.sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
 
-        // 🔥 FIX KEYBOARD: cek apakah snapshot ini berasal dari tulisan kita sendiri
-        // yang masih dalam grace period
         const now = Date.now();
         const withinGracePeriod = (now - lastLocalWriteAt) < LOCAL_WRITE_GRACE_MS;
         const someoneFocusedTyping = (focusedRowId !== null);
@@ -465,7 +755,6 @@
         liveRosterRows = rows;
 
         if (withinGracePeriod && someoneFocusedTyping) {
-          // Skip render — biarkan DOM apa adanya karena nilai input sudah benar
           return;
         }
 
@@ -476,15 +765,10 @@
       });
     }
 
-    // =========================================================================
-    // 🔥 FIX KEYBOARD: RENDER ROSTER DENGAN RECONCILIATION
-    // Tidak hapus DOM yang sedang difokus user
-    // =========================================================================
     function renderRosterFromState() {
       const list = document.getElementById('participant-list');
       if (!list) return;
 
-      // Auto-add row default untuk akun baru
       if (liveRosterRows.length === 0 && !isFormLockedByActiveSession) {
         if (!renderRosterFromState._hasAutoAdded) {
           renderRosterFromState._hasAutoAdded = true;
@@ -492,7 +776,7 @@
           createRosterRow({
             name: activeUser.name || '',
             club: activeUser.club || 'Independen',
-            bantalan: 'Bantalan 1',
+            bantalan: masterBantalan[0],
             sesi: 'Sesi 1'
           });
         }
@@ -502,15 +786,12 @@
         return;
       }
 
-      // Cek apakah DOM saat ini sudah sinkron dengan state
       const existingRows = list.querySelectorAll('.participant-row');
       const domIds = Array.from(existingRows).map(el => el.dataset.rowId);
       const stateIds = liveRosterRows.map(r => r.id);
       const idsMatch = domIds.length === stateIds.length &&
         domIds.every((id, i) => id === stateIds[i]);
 
-      // 🔥 FIX KEYBOARD: Kalau jumlah & urutan cocok → RECONCILE (update nilai saja)
-      // Ini yang mencegah keyboard tertutup saat user mengetik
       if (idsMatch && domIds.length > 0) {
         liveRosterRows.forEach((rowData) => {
           const rowEl = list.querySelector(`.participant-row[data-row-id="${rowData.id}"]`);
@@ -521,7 +802,6 @@
           const bantalanEl = rowEl.querySelector('.p-bantalan');
           const sesiEl = rowEl.querySelector('.p-sesi');
 
-          // Update hanya kalau nilai beda DAN input tidak sedang difokus
           if (nameEl && nameEl !== document.activeElement && nameEl.value !== (rowData.name || '')) {
             nameEl.value = rowData.name || '';
           }
@@ -529,7 +809,7 @@
             clubEl.value = rowData.club || '';
           }
           if (bantalanEl && bantalanEl !== document.activeElement && bantalanEl.value !== (rowData.bantalan || '')) {
-            bantalanEl.value = rowData.bantalan || 'Bantalan 1';
+            bantalanEl.value = rowData.bantalan || masterBantalan[0];
           }
           if (sesiEl && sesiEl !== document.activeElement && sesiEl.value !== (rowData.sesi || '')) {
             sesiEl.value = rowData.sesi || 'Sesi 1';
@@ -538,7 +818,6 @@
         return;
       }
 
-      // 🔥 FIX KEYBOARD: Jumlah/urutan beda → render ulang, tapi SIMPAN & RESTORE FOKUS
       const activeEl = document.activeElement;
       const activeRowEl = activeEl ? activeEl.closest('.participant-row') : null;
       const activeRowId = activeRowEl ? activeRowEl.dataset.rowId : null;
@@ -572,7 +851,6 @@
         list.appendChild(rowEl);
       });
 
-      // 🔥 FIX KEYBOARD: RESTORE FOKUS setelah render ulang
       if (activeRowId && activeFieldClass) {
         const restoredRow = list.querySelector(`.participant-row[data-row-id="${activeRowId}"]`);
         if (restoredRow) {
@@ -582,16 +860,13 @@
             if (selStart !== null && typeof restoredInput.setSelectionRange === 'function') {
               try {
                 restoredInput.setSelectionRange(selStart, selEnd);
-              } catch (e) { /* tipe input yang tidak support selection range */ }
+              } catch (e) {}
             }
           }
         }
       }
     }
 
-    // =========================================================================
-    // MULTI-DEVICE: BUILD ELEMENT ROW
-    // =========================================================================
     function buildParticipantRowElement(rowId, data, locked) {
       const row = document.createElement('div');
       row.className = 'participant-row';
@@ -631,7 +906,6 @@
         scheduleRowSave(rowId);
       };
 
-      // 🔥 FIX KEYBOARD: listener dengan flush save saat blur
       [nameEl, clubEl].forEach(el => {
         el.addEventListener('input', onFieldChange);
         el.addEventListener('focus', () => { focusedRowId = rowId; });
@@ -640,7 +914,6 @@
             const stillInThisRow = row.contains(document.activeElement);
             if (!stillInThisRow && focusedRowId === rowId) {
               focusedRowId = null;
-              // 🔥 FIX KEYBOARD: flush save segera saat blur (skip debounce)
               if (rowSaveTimers[rowId]) {
                 clearTimeout(rowSaveTimers[rowId]);
                 delete rowSaveTimers[rowId];
@@ -672,14 +945,11 @@
         .replace(/"/g, '&quot;');
     }
 
-    // =========================================================================
-    // 🔥 FIX KEYBOARD: SIMPAN ROW (debounce 700ms)
-    // =========================================================================
     function scheduleRowSave(rowId) {
       if (rowSaveTimers[rowId]) clearTimeout(rowSaveTimers[rowId]);
       rowSaveTimers[rowId] = setTimeout(() => {
         saveRosterRow(rowId);
-      }, 700); // 🔥 FIX KEYBOARD: 700ms (dari 400ms)
+      }, 700);
     }
 
     async function saveRosterRow(rowId) {
@@ -688,14 +958,13 @@
       const r = liveRosterRows[idx];
       if (isFormLockedByActiveSession) return;
 
-      // 🔥 FIX KEYBOARD: tandai bahwa kita baru saja menulis
       lastLocalWriteAt = Date.now();
 
       try {
         await setDoc(doc(getRosterCollectionRef(), rowId), {
           name: r.name || '',
           club: r.club || '',
-          bantalan: r.bantalan || 'Bantalan 1',
+          bantalan: r.bantalan || masterBantalan[0],
           sesi: r.sesi || 'Sesi 1',
           updatedAt: Date.now(),
           updatedBy: clientId
@@ -706,18 +975,14 @@
       }
     }
 
-    // =========================================================================
-    // MULTI-DEVICE: BUAT / HAPUS ROW
-    // =========================================================================
     async function createRosterRow(data) {
       const id = newRowId();
-      // 🔥 FIX KEYBOARD: tandai kita menulis
       lastLocalWriteAt = Date.now();
       try {
         await setDoc(doc(getRosterCollectionRef(), id), {
           name: data.name || '',
           club: data.club || '',
-          bantalan: data.bantalan || 'Bantalan 1',
+          bantalan: data.bantalan || masterBantalan[0],
           sesi: data.sesi || 'Sesi 1',
           updatedAt: Date.now(),
           updatedBy: clientId
@@ -730,7 +995,6 @@
 
     async function removeParticipantRow(rowId) {
       if (!confirm('Hapus peserta ini dari daftar? (akan hilang di semua HP)')) return;
-      // 🔥 FIX KEYBOARD: tandai kita menulis
       lastLocalWriteAt = Date.now();
       try {
         await deleteDoc(doc(getRosterCollectionRef(), rowId));
@@ -759,68 +1023,21 @@
       await createRosterRow({
         name: nama || '',
         club: klub || '',
-        bantalan: defaultBantalan || 'Bantalan 1',
+        bantalan: defaultBantalan || masterBantalan[0],
         sesi: defaultSesi || 'Sesi 1'
       });
     }
 
     // =========================================================================
-    // SETTINGS (master opsi)
-    // =========================================================================
-    async function loadSettingsFromFirebase() {
-      const activeUser = getActiveUser();
-      const docId = `settings_${activeUser.email.replace(/[^a-z0-9]/gi, '_')}`;
-
-      try {
-        const docRef = doc(db, "settings", docId);
-        const docSnap = await getDoc(docRef);
-
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          if (data.busur) masterBusur = data.busur;
-          if (data.jarak) masterJarak = data.jarak;
-          if (data.arrow) masterArrow = data.arrow;
-          if (data.rambahan) masterRambahan = data.rambahan;
-          if (data.bantalan) masterBantalan = data.bantalan;
-          if (data.sesi) masterSesi = data.sesi;
-        }
-
-        renderAllOptions();
-      } catch (error) {
-        console.error("Gagal memuat pengaturan:", error);
-        renderAllOptions();
-      }
-    }
-
-    async function saveSettingsToFirebase() {
-      if (isFormLockedByActiveSession) return;
-      const activeUser = getActiveUser();
-      const docId = `settings_${activeUser.email.replace(/[^a-z0-9]/gi, '_')}`;
-
-      try {
-        await setDoc(doc(db, "settings", docId), {
-          ownerEmail: activeUser.email,
-          busur: masterBusur,
-          jarak: masterJarak,
-          arrow: masterArrow,
-          rambahan: masterRambahan,
-          bantalan: masterBantalan,
-          sesi: masterSesi,
-          updatedAt: new Date().getTime()
-        }, { merge: true });
-      } catch (error) {
-        console.error("Gagal menyimpan pengaturan:", error);
-      }
-    }
-
-    // =========================================================================
-    // RENDER OPSI (jarak, busur, dll)
+    // RENDER OPSI
     // =========================================================================
     function renderAllOptions() {
       const selectBusur = document.getElementById('select-busur');
       if (selectBusur) {
+        const currentVal = selectBusur.value;
         selectBusur.innerHTML = '';
         masterBusur.forEach(b => selectBusur.add(new Option(b, b)));
+        if (currentVal && masterBusur.includes(currentVal)) selectBusur.value = currentVal;
       }
 
       const gridJarak = document.getElementById('grid-jarak');
@@ -829,7 +1046,7 @@
         masterJarak.forEach(j => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `btn-option ${j === '18 m' ? 'active' : ''}`;
+          btn.className = `btn-option ${j === eventSetup.jarak ? 'active' : ''}`;
           btn.innerText = j;
           btn.onclick = function() { selectJarak(this); };
           gridJarak.appendChild(btn);
@@ -838,14 +1055,18 @@
 
       const selectArrow = document.getElementById('select-arrow');
       if (selectArrow) {
+        const currentVal = selectArrow.value;
         selectArrow.innerHTML = '';
         masterArrow.forEach(a => selectArrow.add(new Option(`${a} Arrow`, a)));
+        if (currentVal && masterArrow.includes(currentVal)) selectArrow.value = currentVal;
       }
 
       const selectRambahan = document.getElementById('select-rambahan');
       if (selectRambahan) {
+        const currentVal = selectRambahan.value;
         selectRambahan.innerHTML = '';
         masterRambahan.forEach(r => selectRambahan.add(new Option(`${r} Rambahan`, r)));
+        if (currentVal && masterRambahan.includes(currentVal)) selectRambahan.value = currentVal;
       }
     }
 
@@ -914,7 +1135,7 @@
       
       if(!arr.includes(finalVal)) {
         arr.push(finalVal);
-        await saveSettingsToFirebase();
+        await saveEventSetupToFirebase();
         renderAllOptions();
       }
       
@@ -936,7 +1157,7 @@
       const index = arr.indexOf(val);
       if(index > -1) {
         arr.splice(index, 1);
-        await saveSettingsToFirebase();
+        await saveEventSetupToFirebase();
         renderAllOptions();
       }
       renderModalItems();
@@ -946,6 +1167,7 @@
     // FUNGSI LAINNYA
     // =========================================================================
     function toggleMobileSidebar() { document.getElementById('mobile-sidebar').classList.toggle('active'); document.getElementById('mobile-overlay').classList.toggle('active'); }
+    
     function setMode(mode) {
       const btnSolo = document.getElementById('btn-solo');
       const btnGroup = document.getElementById('btn-group');
@@ -958,6 +1180,8 @@
     function selectJarak(element) {
       document.querySelectorAll('#grid-jarak .btn-option').forEach(btn => btn.classList.remove('active'));
       element.classList.add('active');
+      eventSetup.jarak = element.innerText;
+      scheduleEventSetupSave('jarak');
     }
 
     function loadActiveUserProfile() {
@@ -999,14 +1223,18 @@
         const promises = matchedParticipants.map(p => createRosterRow({
           name: p.nama || '',
           club: p.klub || 'Independen',
-          bantalan: 'Bantalan 1',
+          bantalan: masterBantalan[0],
           sesi: 'Sesi 1'
         }));
         await Promise.all(promises);
 
         if (selectedCategory !== 'ALL') {
           const selectBusur = document.getElementById('select-busur');
-          if (selectBusur) selectBusur.value = selectedCategory;
+          if (selectBusur) {
+            selectBusur.value = selectedCategory;
+            eventSetup.busur = selectedCategory;
+            scheduleEventSetupSave('busur');
+          }
         }
       } catch (error) {
         console.error("Error fetching participants:", error);
@@ -1020,13 +1248,11 @@
     // =========================================================================
     async function goToScoring() {
       const activeUser = getActiveUser();
-      const activeJarakBtn = document.querySelector('#grid-jarak .btn-option.active');
-      const jarakVal = activeJarakBtn ? activeJarakBtn.innerText : '18 m';
       
       let participants = [];
 
       if (isSoloMode) {
-        participants.push({ name: activeUser.name, club: activeUser.club || 'Independen', bantalan: 'Bantalan 1', sesi: 'Sesi 1', scores: [] });
+        participants.push({ name: activeUser.name, club: activeUser.club || 'Independen', bantalan: masterBantalan[0], sesi: 'Sesi 1', scores: [] });
       } else {
         liveRosterRows.forEach(r => {
           const namaTrim = (r.name || '').trim();
@@ -1034,7 +1260,7 @@
             participants.push({
               name: namaTrim,
               club: (r.club || 'Independen').trim(),
-              bantalan: r.bantalan || 'Bantalan 1',
+              bantalan: r.bantalan || masterBantalan[0],
               sesi: r.sesi || 'Sesi 1',
               scores: []
             });
@@ -1046,12 +1272,12 @@
 
       const config = {
         ownerEmail: activeUser.email,
-        eventName: isSoloMode ? `Latihan Solo - ${activeUser.name}` : (document.getElementById('event-name').value || 'Internal Match'),
-        location: document.getElementById('event-location') ? document.getElementById('event-location').value : 'Lapangan Panahan',
-        busur: document.getElementById('select-busur').value,
-        jarak: jarakVal,
-        arrowCount: parseInt(document.getElementById('select-arrow').value),
-        totalEnd: parseInt(document.getElementById('select-rambahan').value),
+        eventName: isSoloMode ? `Latihan Solo - ${activeUser.name}` : (eventSetup.eventName || 'Internal Match'),
+        location: eventSetup.location || 'Lapangan Panahan',
+        busur: eventSetup.busur || 'Traditional Bow',
+        jarak: eventSetup.jarak || '18 m',
+        arrowCount: parseInt(eventSetup.arrowCount) || 3,
+        totalEnd: parseInt(eventSetup.totalEnd) || 5,
         participants: participants,
         createdAt: new Date().getTime(),
         status: "active"
@@ -1174,7 +1400,6 @@
             el.style.cursor = 'not-allowed';
           });
         } else if (sessionData.status === "completed") {
-          // 🔥 FIX DEADLOCK: banner info sesi sebelumnya sudah selesai
           const banner = document.getElementById('session-active-banner');
           banner.style.display = 'block';
           banner.style.background = '#eff6ff';
@@ -1192,11 +1417,15 @@
         }
       }
 
-      await loadSettingsFromFirebase();
+      // 🔥 MIGRASI: jalankan sebelum listener
+      await migrateMasterBantalan();
+
+      // Realtime listener
+      listenToEventSetup();
+      attachEventSetupListeners();
       listenToRoster();
     });
 
-    // Expose ke window untuk onclick
     window.toggleMobileSidebar = toggleMobileSidebar;
     window.setMode = setMode;
     window.selectJarak = selectJarak;
