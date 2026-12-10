@@ -336,7 +336,7 @@
   </div>
 
   <footer style="background: #222; color: white; text-align: center; padding: 20px; margin-top: 50px;">
-    <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah</p>
+    <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah </p>
   </footer>
 
   <script type="module">
@@ -362,22 +362,46 @@
     let historySessions = [];
     let activeSessions = [];
     let allParsedSessions = [];
-    let selectedSessionKeys = new Set(); // Menggunakan Set untuk multiple selection
+    let selectedSessionKeys = new Set();
     let lastRenderedHash = '';
     let crudMode = 'create';
 
-    function isAdminAccountActive() {
+    // ============================================================
+    // 🔥 FIX ADMIN ACCESS: baca sessionStorage dulu, fallback localStorage
+    // ============================================================
+    function getActiveArcheryUser() {
+      // 1. Coba sessionStorage dulu (login per-tab, dipakai home.html & scoring.html)
       try {
-        const user = JSON.parse(localStorage.getItem('activeArcheryUser') || 'null');
-        return Boolean(user && String(user.role || '').toLowerCase() === 'admin');
-      } catch (e) {
-        return false;
-      }
+        const rawTab = sessionStorage.getItem('activeArcheryUser');
+        if (rawTab) {
+          const parsed = JSON.parse(rawTab);
+          if (parsed && (parsed.email || parsed.name)) return parsed;
+        }
+      } catch (e) {}
+
+      // 2. Fallback ke localStorage (login persistent, dipakai login.html)
+      try {
+        const rawLocal = localStorage.getItem('activeArcheryUser');
+        if (rawLocal) {
+          const parsed = JSON.parse(rawLocal);
+          if (parsed && (parsed.email || parsed.name)) return parsed;
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    function isAdminAccountActive() {
+      const user = getActiveArcheryUser();
+      if (!user) return false;
+      const role = String(user.role || '').toLowerCase();
+      const email = String(user.email || '').trim().toLowerCase();
+      return role === 'admin' || email === 'mimin@gmail.com';
     }
 
     function applyAdminAccessUI() {
       const isAdmin = isAdminAccountActive();
-      const user = JSON.parse(localStorage.getItem('activeArcheryUser') || 'null');
+      const user = getActiveArcheryUser();   // 🔥 FIX: baca sessionStorage juga
 
       const desktopNav = document.getElementById('desktop-nav-links');
       const hamburgerBtn = document.getElementById('hamburger-btn');
@@ -414,7 +438,9 @@
 
     function logoutAdminAccount() {
       if (!confirm('Keluar dari akun admin dan kembali ke tampilan Umum?')) return;
+      // 🔥 FIX: hapus dari kedua storage
       localStorage.removeItem('activeArcheryUser');
+      sessionStorage.removeItem('activeArcheryUser');
       applyAdminAccessUI();
     }
 
@@ -516,7 +542,6 @@
       const optionsContainer = document.getElementById('multi-select-options');
       const btnLabel = document.getElementById('multi-select-label');
       
-      // Simpan state checkbox yang sudah dicentang
       const checkedValues = new Set();
       document.querySelectorAll('.multi-select-item input[type="checkbox"]:checked').forEach(cb => {
         checkedValues.add(cb.value);
@@ -536,7 +561,6 @@
         optionsContainer.appendChild(div);
       });
 
-      // Update label tombol
       if (selectedSessionKeys.size === 0) {
         btnLabel.innerText = 'Pilih Sesi...';
       } else if (selectedSessionKeys.size === sessions.length) {
@@ -553,7 +577,6 @@
         selectedSessionKeys.delete(checkbox.value);
       }
       
-      // Update label tombol
       const btnLabel = document.getElementById('multi-select-label');
       if (selectedSessionKeys.size === 0) {
         btnLabel.innerText = 'Pilih Sesi...';
@@ -578,7 +601,6 @@
       renderSelectedSession(true);
     }
 
-    // Tutup dropdown jika klik di luar
     document.addEventListener('click', function(e) {
       const wrapper = document.querySelector('.multi-select-wrapper');
       const dropdown = document.getElementById('multi-select-dropdown');
@@ -688,12 +710,10 @@
         return;
       }
 
-      // Dapatkan data sesi yang DICENTANG saja
       const sessionsToRender = allParsedSessions.filter(s => selectedSessionKeys.has(s.uniqueKey));
 
       let masterHTML = '';
 
-      // TAMPILKAN TABEL GABUNGAN JIKA LEBIH DARI 1 SESI DICENTANG
       if (sessionsToRender.length > 1) {
         let combinedParticipants = generateCombinedLeaderboard(sessionsToRender);
         
@@ -757,7 +777,6 @@
         `;
       }
 
-      // TAMPILKAN TABEL PER SESI YANG DICENTANG
       sessionsToRender.forEach((item, index) => {
         const config = item.data;
         const eventName = config.eventName || `Sesi Pertandingan ${index + 1}`;
@@ -863,7 +882,7 @@
     }
 
     // ==========================================
-    // CRUD ADMIN (EDIT & DELETE)
+    // CRUD ADMIN
     // ==========================================
     function openCrudModal(mode) {
       if (!isAdminAccountActive()) return alert('Akses khusus akun Admin.');
@@ -880,7 +899,6 @@
         document.getElementById('crud-event-ends').value = '3';
         document.getElementById('crud-participants-text').value = 'Ahmad - Klub A | 10,9,X ; 8,9,9 ; 10,8,9\nBudi - Klub B | 9,9,8 ; 10,7,9 ; 8,8,9';
       } else {
-        // EDIT MODE
         if (selectedSessionKeys.size !== 1) {
           alert('Untuk mengedit, pilih TEPAT SATU sesi pada dropdown centang.');
           return;
@@ -974,7 +992,6 @@
             createdAt: serverTimestamp()
           });
           
-          // Otomatis centang sesi yang baru dibuat
           selectedSessionKeys.clear();
           selectedSessionKeys.add(`history_${newDocRef.id}`);
           updateMultiSelectOptions(allParsedSessions);
@@ -1142,13 +1159,36 @@
       document.getElementById('mobile-overlay').classList.add('admin-only-visible');
     }
 
+    // ============================================================
+    // 🔥 FIX ADMIN ACCESS: init + listener re-cek
+    // ============================================================
     document.addEventListener('DOMContentLoaded', () => {
       applyAdminAccessUI();
       subscribeFirestoreSessions();
     });
 
+    // Re-cek saat tab balik fokus (misal habis login di tab lain)
+    window.addEventListener('focus', () => {
+      applyAdminAccessUI();
+    });
+
+    // Re-cek saat tab kembali visible
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        applyAdminAccessUI();
+      }
+    });
+
+    // Re-cek saat localStorage berubah dari tab lain
     window.addEventListener('storage', (e) => {
       if (e.key === 'activeArcheryUser') {
+        applyAdminAccessUI();
+      }
+    });
+
+    // Re-cek saat halaman dimuat via bfcache (back-forward)
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) {
         applyAdminAccessUI();
       }
     });
@@ -1167,6 +1207,11 @@
     window.exportDirectToGoogleSheets = exportDirectToGoogleSheets;
     window.closeExportModal = closeExportModal;
     window.toggleMobileSidebar = toggleMobileSidebar;
+
+    // 🔥 FIX ADMIN ACCESS: expose untuk debug
+    window.getActiveArcheryUser = getActiveArcheryUser;
+    window.isAdminAccountActive = isAdminAccountActive;
+    window.applyAdminAccessUI = applyAdminAccessUI;
   </script>
 </body>
-</html>s
+</html>
