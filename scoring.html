@@ -221,7 +221,6 @@
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" class="btn-change-setup" onclick="openEventModal()"><i class="fa-solid fa-pen-to-square"></i> Atur Event</button>
-          <!-- 🔥 FIX DEADLOCK: pisahkan Pause vs Akhiri -->
           <button type="button" class="btn-change-setup" onclick="pauseSession()"><i class="fa-solid fa-pause"></i> Pause Sesi</button>
           <button type="button" class="btn-change-setup" style="background:#fee2e2; border-color:#fecaca; color:#dc2626;" onclick="endSessionPermanently()"><i class="fa-solid fa-flag-checkered"></i> Akhiri Sesi</button>
         </div>
@@ -445,12 +444,12 @@
   </div>
 
   <footer class="desktop-footer" style="background: #222; color: white; text-align: center; padding: 20px; margin-top: 50px;">
-    <p>Copyright &copy; 2026 &bull; Mela Aulia Syrifah </p>
+    <p>Copyright &copy; 2026 &bull; Mela Aulia Syarifah </p>
   </footer>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, onSnapshot, updateDoc, serverTimestamp, collection, addDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, onSnapshot, updateDoc, serverTimestamp, collection, addDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBO7QmIO80laPQUqKj80C-QZ74ZHPK6WJA",
@@ -464,6 +463,20 @@
     
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
+    // 🔥 BANTALAN BARU: samain dengan home.html (40 opsi format A-D)
+    let masterBantalan = [
+      "Bantalan 1A", "Bantalan 2A", "Bantalan 3A", "Bantalan 4A",
+      "Bantalan 1B", "Bantalan 2B", "Bantalan 3B", "Bantalan 4B",
+      "Bantalan 1C", "Bantalan 2C", "Bantalan 3C", "Bantalan 4C",
+      "Bantalan 1D", "Bantalan 2D", "Bantalan 3D", "Bantalan 4D",
+      "Bantalan 5A", "Bantalan 5B", "Bantalan 5C", "Bantalan 5D",
+      "Bantalan 6A", "Bantalan 6B", "Bantalan 6C", "Bantalan 6D",
+      "Bantalan 7A", "Bantalan 7B", "Bantalan 7C", "Bantalan 7D",
+      "Bantalan 8A", "Bantalan 8B", "Bantalan 8C", "Bantalan 8D",
+      "Bantalan 9A", "Bantalan 9B", "Bantalan 9C", "Bantalan 9D",
+      "Bantalan 10A", "Bantalan 10B", "Bantalan 10C", "Bantalan 10D"
+    ];
 
     const clientDraftId = (() => {
       let id = sessionStorage.getItem('scoringClientDraftId');
@@ -591,6 +604,26 @@
           return endObj.arrows || [];
         })
       }));
+    }
+
+    // =========================================================================
+    // 🔥 BANTALAN BARU: Sinkronkan masterBantalan dari eventSetups Firestore
+    // =========================================================================
+    async function loadMasterBantalanFromFirestore() {
+      try {
+        const accountKey = getAccountKey();
+        const eventSetupRef = doc(db, "eventSetups", accountKey);
+        const snap = await getDoc(eventSetupRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.masterBantalan) && data.masterBantalan.length > 0) {
+            masterBantalan = data.masterBantalan;
+            console.log('[Bantalan] Loaded from Firestore:', masterBantalan.length, 'opsi');
+          }
+        }
+      } catch (err) {
+        console.warn('[Bantalan] Gagal load dari Firestore, pakai default:', err);
+      }
     }
 
     function listenToSession() {
@@ -876,6 +909,7 @@
       tabsContainer.innerHTML = '';
 
       const totalEndsAllowed = Number(appConfig.totalEnd) || 1;
+      const defaultBantalan = masterBantalan[0] || 'Bantalan 1A';
 
       currentSessionParticipants.forEach((p) => {
         const globalIdx = appConfig.participants.indexOf(p);
@@ -887,8 +921,8 @@
         btn.type = 'button';
         btn.className = `btn-archer-tab ${globalIdx === activeArcherIndex ? 'active' : ''}`;
         btn.innerText = isDoneAll
-          ? `${p.name} [${p.bantalan || 'Bantalan 1'}] ✓`
-          : `${p.name} [${p.bantalan || 'Bantalan 1'}] (End ${pNextEnd})`;
+          ? `${p.name} [${p.bantalan || defaultBantalan}] ✓`
+          : `${p.name} [${p.bantalan || defaultBantalan}] (End ${pNextEnd})`;
 
         btn.onclick = () => {
           clearTimeout(liveSyncTimer);
@@ -904,10 +938,11 @@
 
       if (currentActiveP) {
         const pEndsDone = Array.isArray(currentActiveP.scores) ? currentActiveP.scores.length : 0;
+        const pBantalan = currentActiveP.bantalan || defaultBantalan;
         if (pEndsDone >= totalEndsAllowed) {
-          document.getElementById('sc-current-archer-label').innerText = `${currentActiveP.name} (${currentActiveP.bantalan || 'Bantalan 1'}) sudah menyelesaikan seluruh ${totalEndsAllowed} rambahan.`;
+          document.getElementById('sc-current-archer-label').innerText = `${currentActiveP.name} (${pBantalan}) sudah menyelesaikan seluruh ${totalEndsAllowed} rambahan.`;
         } else {
-          document.getElementById('sc-current-archer-label').innerText = `Poin Arrow ${currentActiveP.name} (${currentActiveP.bantalan || 'Bantalan 1'}) (Rambahan ${archerEnd}):`;
+          document.getElementById('sc-current-archer-label').innerText = `Poin Arrow ${currentActiveP.name} (${pBantalan}) (Rambahan ${archerEnd}):`;
         }
       }
 
@@ -974,6 +1009,7 @@
 
       const liveDrafts = appConfig.liveDrafts || {};
       const totalEndsAllowed = Number(appConfig.totalEnd) || 1;
+      const defaultBantalan = masterBantalan[0] || 'Bantalan 1A';
 
       appConfig.participants.forEach((p, pIdx) => {
         let totalPoin = 0;
@@ -1047,7 +1083,7 @@
         <div class="p-card-header">
           <div>
             <div class="p-card-name">${p.name} ${pIdx === activeArcherIndex ? '🎯 (Dipilih)' : ''}</div>
-            <div class="p-card-club">${p.club || 'Independen'} • <span style="color:#4f46e5; font-weight:700;">${p.bantalan || 'Bantalan 1'}</span> (${p.sesi || 'Sesi 1'}) • ${pEndsDone}/${totalEndsAllowed} End</div>
+            <div class="p-card-club">${p.club || 'Independen'} • <span style="color:#4f46e5; font-weight:700;">${p.bantalan || defaultBantalan}</span> (${p.sesi || 'Sesi 1'}) • ${pEndsDone}/${totalEndsAllowed} End</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <span style="background:#fef3c7; color:#b45309; padding:6px 10px; border-radius:10px; font-weight:800; font-size:0.8rem;">${totalXCount}X</span>
@@ -1402,7 +1438,6 @@
       const actionButton = document.querySelector('#page-leaderboard button.btn-save-rambahan');
       if (actionButton) {
         actionButton.innerHTML = `<i class="fa-solid fa-rotate-right"></i> Ulangi / Setup Baru`;
-        // 🔥 FIX DEADLOCK: pakai endSessionPermanently
         actionButton.onclick = () => endSessionPermanently();
       }
     }
@@ -1474,20 +1509,16 @@
       bantalanSelect.innerHTML = '';
       sesiSelect.innerHTML = '';
 
-      const existingBantalans = [...new Set((appConfig.participants || []).map(p => p.bantalan || 'Bantalan 1'))];
-      const existingSesis = [...new Set((appConfig.participants || []).map(p => p.sesi || 'Sesi 1'))];
-      const bantalans = existingBantalans.length ? existingBantalans : ['Bantalan 1'];
-      const sesis = existingSesis.length ? existingSesis : ['Sesi 1'];
+      // 🔥 BANTALAN BARU: pakai masterBantalan dari Firestore (sudah di-load)
+      const bantalans = masterBantalan.length > 0 ? [...masterBantalan] : ['Bantalan 1A'];
 
-      for (let i = 1; i <= 25; i++) {
-        const val = `Bantalan ${i}`;
-        if (!bantalans.includes(val)) bantalans.push(val);
-      }
+      // Sesi dari peserta existing + default
+      const existingSesis = [...new Set((appConfig.participants || []).map(p => p.sesi || 'Sesi 1'))];
+      const sesis = existingSesis.length ? existingSesis : ['Sesi 1'];
       for (let i = 1; i <= 5; i++) {
         const val = `Sesi ${i}`;
         if (!sesis.includes(val)) sesis.push(val);
       }
-      bantalans.sort();
       sesis.sort();
 
       bantalans.forEach(b => bantalanSelect.add(new Option(b, b)));
@@ -1502,7 +1533,13 @@
         title.innerHTML = `<i class="fa-solid fa-user-pen"></i> Edit: ${p.name}`;
         document.getElementById('peserta-input-nama').value = p.name || '';
         document.getElementById('peserta-input-club').value = p.club || '';
-        bantalanSelect.value = p.bantalan || 'Bantalan 1';
+
+        // Set bantalan: kalau bantalan peserta tidak ada di master, tambahkan sementara
+        const currentBantalan = p.bantalan || bantalans[0];
+        if (!bantalans.includes(currentBantalan)) {
+          bantalanSelect.add(new Option(currentBantalan, currentBantalan));
+        }
+        bantalanSelect.value = currentBantalan;
         sesiSelect.value = p.sesi || 'Sesi 1';
 
         if (Array.isArray(p.scores) && p.scores.length > 0) {
@@ -1513,7 +1550,7 @@
         title.innerHTML = `<i class="fa-solid fa-user-plus"></i> Tambah Peserta Baru`;
         document.getElementById('peserta-input-nama').value = '';
         document.getElementById('peserta-input-club').value = '';
-        bantalanSelect.value = 'Bantalan 1';
+        bantalanSelect.value = bantalans[0];
         sesiSelect.value = (getUniqueSessions()[activeSessionIndex] || 'Sesi 1');
       }
 
@@ -1668,7 +1705,6 @@
         endInput.disabled = true;
         warn.style.display = 'block';
         warn.className = 'crud-event-warning';
-        // 🔥 FIX DEADLOCK: ubah warning text — arahkan ke tombol "Akhiri Sesi"
         warn.innerHTML = `⚠️ <strong>Arrow per Rambahan</strong> dan <strong>Jumlah Rambahan</strong> tidak bisa diubah karena sudah ada skor/draft tersimpan. Mengubahnya akan membuat perhitungan tidak konsisten.<br><br>Kalau tetap perlu mengubah, klik tombol <strong style="color:#dc2626;">Akhiri Sesi</strong> (🔴) di atas untuk menutup sesi ini, lalu mulai sesi baru dengan pengaturan berbeda.`;
       } else {
         arrowInput.disabled = false;
@@ -1762,9 +1798,6 @@
       }
     }
 
-    // ============================================================
-    // 🔥 FIX DEADLOCK: Pause sesi (bisa dilanjutkan)
-    // ============================================================
     async function pauseSession() {
       const konfirmasi = confirm(
         "Pause sesi ini?\n\n" +
@@ -1800,9 +1833,6 @@
       window.location.replace('home.html');
     }
 
-    // ============================================================
-    // 🔥 FIX DEADLOCK: Akhiri sesi permanen (arsip + completed)
-    // ============================================================
     async function endSessionPermanently() {
       const konfirmasi = confirm(
         "⚠️ Akhiri sesi ini secara PERMANEN?\n\n" +
@@ -1861,7 +1891,6 @@
       window.location.replace('home.html');
     }
 
-    // 🔥 FIX DEADLOCK: alias lama untuk kompatibilitas
     async function restartToSetup() {
       return pauseSession();
     }
@@ -1869,6 +1898,8 @@
     document.addEventListener("DOMContentLoaded", async function () {
       syncAdminNavAccess();
       loadActiveUserProfile();
+      // 🔥 BANTALAN BARU: load masterBantalan dari Firestore dulu
+      await loadMasterBantalanFromFirestore();
       listenToSession();
     });
 
@@ -1900,7 +1931,6 @@
     window.closeEventModal = closeEventModal;
     window.saveEventModal = saveEventModal;
 
-    // 🔥 FIX DEADLOCK: expose fungsi baru
     window.pauseSession = pauseSession;
     window.endSessionPermanently = endSessionPermanently;
   </script>
